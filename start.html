@@ -10,32 +10,46 @@
 <script>
   // Startseite: bekommt die Teilnehmer-ID von Tally-Formular 1,
   // lost ein Konzept aus und leitet zur passenden Visualisierung weiter.
+  // Welche Konzepte verlost werden und wie wahrscheinlich jedes ist,
+  // steht in zuteilung.json (dort nachsteuern, nicht hier).
 
-  // Verfuegbare Konzepte: Nummer -> Dateiname.
-  // Kommt Konzept 3 dazu, hier eine Zeile ergaenzen: 3: "konzept3.html"
-  var KONZEPTE = {
-    1: "konzept1.html",
-    2: "konzept2.html"
+  // Falls zuteilung.json nicht geladen werden kann: gleich verteilt
+  var ERSATZ = {
+    konzepte: { 1: "konzept1.html", 2: "konzept2.html" },
+    gewichte: { 1: 1, 2: 1 }
   };
 
   var params = new URLSearchParams(window.location.search);
   var pid = params.get("pid");
 
+  function auslosen(z) {
+    // Gewichtete Zufallsauswahl: jedes Konzept bekommt ein Stueck des Bereichs 0..Summe
+    var nummern = Object.keys(z.konzepte).filter(function (n) { return (z.gewichte[n] || 0) > 0; });
+    var summe = nummern.reduce(function (a, n) { return a + z.gewichte[n]; }, 0);
+    var r = Math.random() * summe;
+    for (var i = 0; i < nummern.length; i++) {
+      r -= z.gewichte[nummern[i]];
+      if (r < 0) { return nummern[i]; }
+    }
+    return nummern[nummern.length - 1];
+  }
+
+  function weiterleiten(z) {
+    var cond = auslosen(z);
+    var ziel = z.konzepte[cond] + "?pid=" + encodeURIComponent(pid) + "&cond=" + cond;
+    // replace: Mit "Zurueck" kommt man nicht wieder auf diese Seite
+    window.location.replace(ziel);
+  }
+
   if (!pid) {
-    // Seite wurde nicht ueber Tally aufgerufen
     document.getElementById("info").textContent =
       "Bitte starten Sie die Studie über den Link in der Einladung.";
   } else {
-    // Zufaellig eines der verfuegbaren Konzepte waehlen (alle gleich wahrscheinlich)
-    var nummern = Object.keys(KONZEPTE);
-    var cond = nummern[Math.floor(Math.random() * nummern.length)];
-
-    var ziel = KONZEPTE[cond] +
-      "?pid=" + encodeURIComponent(pid) +
-      "&cond=" + cond;
-
-    // replace: Mit "Zurueck" kommt man nicht wieder auf diese Seite
-    window.location.replace(ziel);
+    // cache: "no-store" -> immer die aktuelle Gewichtung von GitHub holen
+    fetch("zuteilung.json", { cache: "no-store" })
+      .then(function (a) { return a.json(); })
+      .then(weiterleiten)
+      .catch(function () { weiterleiten(ERSATZ); });
   }
 </script>
 </body>

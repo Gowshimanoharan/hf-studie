@@ -150,6 +150,7 @@
         if (st.phase !== "wartet" && s.details.length > 0) {
           kopf.appendChild(h("span", "chevron", offen ? "˄" : "˅"));
           kopf.addEventListener("click", function () {
+            Studie.klick();
             self.offen = offen ? null : s.nr;
             self.zeichnen();
           });

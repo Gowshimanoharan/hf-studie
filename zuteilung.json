@@ -1,0 +1,16 @@
+{
+  "hinweise": [
+    "Zuteilung der Probanden zu den Konzepten. Wird von start.html bei jedem Aufruf neu gelesen.",
+    "konzepte: Nummer (= cond) und Datei jedes Konzepts, das verlost wird.",
+    "gewichte: relative Wahrscheinlichkeit je Konzept. Gleiche Zahlen = gleich wahrscheinlich.",
+    "Nachsteuern: Liegt ein Konzept bei der Anzahl zurueck, sein Gewicht voruebergehend erhoehen, z. B. 1:2. Sobald die Gruppen wieder gleich gross sind, auf 1:1 zuruecksetzen. Ein Gewicht von 0 schliesst ein Konzept aus, z. B. wenn es die Zielzahl erreicht hat."
+  ],
+  "konzepte": {
+    "1": "konzept1.html",
+    "2": "konzept2.html"
+  },
+  "gewichte": {
+    "1": 1,
+    "2": 1
+  }
+}

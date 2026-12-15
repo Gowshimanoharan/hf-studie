@@ -14,7 +14,8 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `studie.js` | Ablauf: Start beim Abschicken, Abspielen nach Zeiten, Pausieren/Fortsetzen, Entscheidung am Ende, Zeitmessung, Weiterleitung zu Formular 2 | normalerweise niemand |
 | `studie.css` | Grundschrift und Entscheidungs-Kasten (muss überall gleich sein) | normalerweise niemand |
 | `rahmen.js`, `rahmen.css` | Chat-Oberfläche wie bei einem LLM: Seitenleiste, Nachrichten, Eingabefeld, Kopf der Denk-Box mit Fortschrittsring und Pause-Knopf | nur wenn sich der gemeinsame Rahmen ändert |
-| `start.html` | Lost das Konzept aus und leitet weiter | nur wenn ein Konzept dazukommt |
+| `start.html` | Lost das Konzept aus (Gewichte aus `zuteilung.json`) und leitet weiter | normalerweise niemand |
+| `zuteilung.json` | Welche Konzepte verlost werden und wie wahrscheinlich (zum Nachsteuern der Gruppengrößen) | bei ungleichen Gruppen während der Erhebung |
 | `konzept1.html` | Designkonzept 1: Flussdiagramm (zoom- und verschiebbar) | Konzept-Team 1 |
 | `konzept2.html` | Designkonzept 2: Liste mit hüpfendem Ball | Konzept-Team 2 |
 | `konzept-vorlage.html` | Minimale Vorlage für ein neues Konzept | – |
@@ -34,9 +35,26 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `schrittEnde(schritt)` | Schritt abgeschlossen | Hauptsatz (`schritt.hauptsatz`) und Symbol (`schritt.symbol`) zeigen |
 | `zustand(z)` (optional) | Zustand ändert sich | `"laeuft"`, `"pausiert"`, `"beendet"` |
 
-4. In `start.html` eine Zeile ergänzen: `3: "konzept3.html"`.
+4. In `zuteilung.json` das Konzept unter `konzepte` und `gewichte` ergänzen: `"3": "konzept3.html"` und `"3": 1`.
 
 **Regeln:** Texte nie direkt ins Konzept schreiben, immer aus `skript` lesen. Zeit nie selbst steuern, das macht `studie.js`. Kopf, Eingabefeld und Entscheidung kommen automatisch aus `rahmen.js` und `studie.js`.
+
+## Daten, die an Tally-Formular 2 gehen
+
+| Feld | Inhalt |
+| --- | --- |
+| `pid` | Response ID aus Formular 1 (Schlüssel zum Zusammenführen) |
+| `cond` | gezeigtes Konzept |
+| `choice` | gewählte Wohnung (`lindenstrasse`, `ahornweg`, `eichenweg`, `keine`) |
+| `t` | Sekunden vom Abschicken der Anfrage bis „Weiter“ |
+| `pausen` | Anzahl Klicks auf „Pausieren“ |
+| `klicks` | Anzahl Klicks auf Schritte im Denkprozess (Auf- und Zuklappen) |
+
+Ein Konzept meldet Klicks auf Schritte mit `Studie.klick()`.
+
+## Gruppengrößen nachsteuern
+
+In `zuteilung.json` die `gewichte` ändern, z. B. `"1": 2, "2": 1`, wenn Konzept 1 zurückliegt. Sobald die Gruppen gleich groß sind, wieder auf `1` und `1` setzen.
 
 ## Geschwindigkeit ändern
 

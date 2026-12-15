@@ -300,6 +300,7 @@
 
         if (klappbar) {
           k.addEventListener("click", function () {
+            Studie.klick();
             self.offen = (self.offen === s.nr) ? null : s.nr;
             self.zeichnen();
           });

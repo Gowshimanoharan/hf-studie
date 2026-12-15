@@ -32,6 +32,8 @@
   var zustand = "bereit"; // "bereit" | "laeuft" | "pausiert" | "beendet"
   var startZeit = null;   // Zeitpunkt des Abschickens der Anfrage
   var wahl = "";
+  var pausen = 0;         // Anzahl Klicks auf "Pausieren"
+  var klicks = 0;         // Anzahl Klicks auf Schritte im Denkprozess (Auf- und Zuklappen)
 
   function el(id) { return document.getElementById(id); }
 
@@ -116,6 +118,7 @@
     if (zustand !== "laeuft") { return; }
     window.clearTimeout(timer);
     restMs = Math.max(0, faelligAm - Date.now());
+    pausen += 1;
     zustandSetzen("pausiert");
   }
 
@@ -187,7 +190,9 @@
       "?pid=" + encodeURIComponent(pid) +
       "&cond=" + encodeURIComponent(cond) +
       "&choice=" + encodeURIComponent(wahl) +
-      "&t=" + t;
+      "&t=" + t +
+      "&pausen=" + pausen +
+      "&klicks=" + klicks;
     window.location.replace(ziel);
   }
 
@@ -220,6 +225,8 @@
   window.Studie = {
     pausieren: pausieren,
     fortsetzen: fortsetzen,
+    // Konzepte rufen das bei jedem Klick auf einen Schritt auf (Auf- oder Zuklappen)
+    klick: function () { klicks += 1; },
     zustand: function () { return zustand; }
   };
 
