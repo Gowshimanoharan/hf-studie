@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Assistent</title>
+<!-- Designkonzept 2: Liste mit huepfendem Ball -->
+<link rel="stylesheet" href="studie.css">
+<link rel="stylesheet" href="rahmen.css">
+<style>
+  /* ===== Gestaltung NUR fuer Konzept 2 (Liste mit huepfendem Ball) ===== */
+  .chat { max-width: 820px; }
+  .liste-bereich { padding: 10px 16px 14px; }
+  .liste { list-style: none; margin: 0; padding: 0; }
+
+  .zeile { position: relative; padding-left: 30px; }
+  /* senkrechte Verbindungslinie zwischen den Punkten */
+  .zeile::before {
+    content: ""; position: absolute; left: 9px; top: 26px; bottom: -6px;
+    border-left: 2px solid #1f2328;
+  }
+  .zeile.wartet::before, .zeile.aktiv::before { border-left: 2px dotted #9aa1a9; }
+  .zeile:last-child::before { display: none; }
+
+  .zeile-kopf {
+    display: flex; align-items: flex-start; gap: 10px;
+    width: 100%; padding: 6px 8px; margin: 2px 0;
+    border: none; border-radius: 8px; background: none;
+    font: inherit; text-align: left; color: #1f2328; cursor: pointer;
+  }
+  .zeile.wartet .zeile-kopf { color: #8c959f; cursor: default; }
+  .zeile.offen > .zeile-kopf { background: #ecebe6; font-weight: 700; }
+  .zeile-text { flex: 1; display: flex; flex-direction: column; }
+  .zeile-titel { font-weight: 600; }
+  .zeile.wartet .zeile-titel { font-weight: 400; }
+  .zeile.aktiv .zeile-titel { color: #1f2328; font-weight: 700; }
+  .chevron { color: #57606a; font-size: 12px; }
+
+  /* Markierung links: Haken / huepfender Ball / leerer Kreis */
+  .marker { position: absolute; left: 0; top: 8px; width: 20px; display: flex; justify-content: center; }
+  .ball {
+    width: 12px; height: 12px; border-radius: 50%; background: #2f6fe4; margin-top: 4px;
+    animation: huepfen 0.8s ease-in-out infinite;
+  }
+  @keyframes huepfen {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .pausiert .ball { animation-play-state: paused; }
+
+  /* geoeffnete Teilschritte */
+  .teile-liste {
+    margin: 4px 0 10px 8px;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #d0d7de;
+    border-left: 3px solid #2f6fe4;
+    border-radius: 6px;
+  }
+  .teile-liste ul { list-style: none; margin: 0; padding: 0; }
+  .teil { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; font-size: 13.5px; }
+  .teil .ic-klein { margin-top: 7px; }
+  .teil .ball { margin-top: 3px; width: 10px; height: 10px; flex: none; }
+  .leer { font-size: 13px; color: #57606a; }
+</style>
+</head>
+<body>
+
+<div class="chat">
+  <div class="anfrage-zeile"><div class="anfrage-blase" id="anfrage"></div></div>
+
+  <div class="denk-box">
+    <div class="denk-kopf" id="denk-kopf">
+      <div id="denk-ring"></div>
+      <div class="denk-text">
+        <div class="denk-titel" id="denk-titel"></div>
+        <div class="denk-sub" id="denk-sub"></div>
+      </div>
+      <div class="denk-knoepfe">
+        <button type="button" class="knopf-rund" id="denk-pause"></button>
+        <button type="button" class="knopf-rund knopf-leise" id="denk-neu">↻ Neu starten</button>
+      </div>
+    </div>
+    <div class="liste-bereich" id="denkprozess"></div>
+  </div>
+</div>
+
+<div id="hinweis" class="hinweis" hidden></div>
+<footer id="entscheidung" class="entscheidung"></footer>
+
+<script src="rahmen.js"></script>
+<script>
+  // ===== Darstellung Konzept 2: Liste mit huepfendem Ball =====
+  // Hauptschritte untereinander. Der aktive Schritt ist ein huepfender blauer Ball.
+  // Ein Klick auf einen begonnenen oder fertigen Schritt klappt darunter seine
+  // Teilschritte (Detailzeilen) auf. Hoechstens ein Schritt ist geoeffnet.
+
+  function h(tag, klasse, text) {
+    var e = document.createElement(tag);
+    if (klasse) { e.className = klasse; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+
+  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
+
+  window.Darstellung = {
+    vorbereiten: function (skript, bereich) {
+      this.skript = skript;
+      this.bereich = bereich;
+      this.zuruecksetzen();
+      Rahmen.init(skript);
+    },
+
+    schrittStart: function (schritt) {
+      this.status[schritt.nr - 1].phase = "aktiv";
+      Rahmen.schritt(schritt.nr);
+      this.zeichnen();
+    },
+
+    detailZeigen: function (schritt, index) {
+      this.status[schritt.nr - 1].anzahl = index + 1;
+      this.zeichnen();
+    },
+
+    schrittEnde: function (schritt) {
+      this.status[schritt.nr - 1].phase = "fertig";
+      this.zeichnen();
+    },
+
+    zuruecksetzen: function () {
+      this.status = this.skript.schritte.map(function () {
+        return { phase: "wartet", anzahl: 0 };
+      });
+      this.offen = null;
+      this.zeichnen();
+    },
+
+    zustand: function (z) {
+      Rahmen.zustand(z);
+      this.bereich.classList.toggle("pausiert", z === "pausiert");
+    },
+
+    // ---------- Zeichnen ----------
+    zeichnen: function () {
+      var self = this;
+      this.bereich.innerHTML = "";
+      var liste = h("ol", "liste");
+
+      this.skript.schritte.forEach(function (s, i) {
+        var st = self.status[i];
+        var offen = self.offen === s.nr;
+        var zeile = h("li", "zeile " + st.phase + (offen ? " offen" : ""));
+
+        var marker = h("span", "marker");
+        if (st.phase === "fertig") {
+          marker.appendChild(h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]));
+        } else if (st.phase === "aktiv") {
+          marker.appendChild(h("span", "ball"));
+        } else {
+          marker.appendChild(h("span", "ic ic-wartet", ""));
+        }
+        zeile.appendChild(marker);
+
+        var kopf = h("button", "zeile-kopf");
+        kopf.type = "button";
+        var text = h("span", "zeile-text");
+        text.appendChild(h("span", "zeile-titel", s.titel));
+        if (st.phase === "fertig") { text.appendChild(h("span", "hauptsatz-klein", s.hauptsatz)); }
+        kopf.appendChild(text);
+
+        if (st.phase !== "wartet" && s.details.length > 0) {
+          kopf.appendChild(h("span", "chevron", offen ? "˄" : "˅"));
+          kopf.addEventListener("click", function () {
+            self.offen = offen ? null : s.nr;
+            self.zeichnen();
+          });
+        } else {
+          kopf.disabled = st.phase === "wartet";
+        }
+        zeile.appendChild(kopf);
+
+        if (offen) {
+          var box = h("div", "teile-liste");
+          box.appendChild(h("p", "teil-label", "Teilschritte von „" + s.titel + "“"));
+          var ul = h("ul");
+          if (st.anzahl === 0) { ul.appendChild(h("li", "leer", "Noch keine Teilschritte.")); }
+          for (var j = 0; j < st.anzahl; j++) {
+            var neuester = st.phase === "aktiv" && j === st.anzahl - 1;
+            var li = h("li", "teil");
+            li.appendChild(h("span", neuester ? "ball" : "ic ic-klein"));
+            li.appendChild(h("span", "", s.details[j].text));
+            ul.appendChild(li);
+          }
+          box.appendChild(ul);
+          zeile.appendChild(box);
+        }
+        liste.appendChild(zeile);
+      });
+      this.bereich.appendChild(liste);
+    }
+  };
+</script>
+<script src="studie.js"></script>
+</body>
+</html>

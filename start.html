@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Studie wird geladen …</title>
+</head>
+<body>
+<p id="info">Einen Moment, die Studie wird geladen …</p>
+
+<script>
+  // Startseite: bekommt die Teilnehmer-ID von Tally-Formular 1,
+  // lost ein Konzept aus und leitet zur passenden Visualisierung weiter.
+
+  // Verfuegbare Konzepte: Nummer -> Dateiname.
+  // Kommt Konzept 3 dazu, hier eine Zeile ergaenzen: 3: "konzept3.html"
+  var KONZEPTE = {
+    1: "konzept1.html",
+    2: "konzept2.html"
+  };
+
+  var params = new URLSearchParams(window.location.search);
+  var pid = params.get("pid");
+
+  if (!pid) {
+    // Seite wurde nicht ueber Tally aufgerufen
+    document.getElementById("info").textContent =
+      "Bitte starten Sie die Studie über den Link in der Einladung.";
+  } else {
+    // Zufaellig eines der verfuegbaren Konzepte waehlen (alle gleich wahrscheinlich)
+    var nummern = Object.keys(KONZEPTE);
+    var cond = nummern[Math.floor(Math.random() * nummern.length)];
+
+    var ziel = KONZEPTE[cond] +
+      "?pid=" + encodeURIComponent(pid) +
+      "&cond=" + cond;
+
+    // replace: Mit "Zurueck" kommt man nicht wieder auf diese Seite
+    window.location.replace(ziel);
+  }
+</script>
+</body>
+</html>

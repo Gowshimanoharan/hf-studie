@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "titel": "Master-Skript KI-Denkprozess Wohnungssuche (Variante B)",
+    "version": "1.0",
+    "stand": "2026-12-15",
+    "taktSekunden": 4,
+    "hinweise": [
+      "Diese Datei ist die einzige Quelle fuer alle Texte des Denkprozesses. Alle Konzepte lesen hier und schreiben keine eigenen Texte.",
+      "Texte nur hier aendern, dann gelten die Aenderungen automatisch fuer alle Konzepte.",
+      "Ablauf je Schritt: Titel erscheint sofort, danach alle taktSekunden eine Detailzeile, nach der letzten Detailzeile noch einmal taktSekunden, dann erscheinen Hauptsatz und Symbol.",
+      "Das Feld 'fehlerstelle' ist nur fuer uns (Auswertung, Doku) und wird nie angezeigt."
+    ]
+  },
+
+  "anfrage": "Such mir bitte auf dem Portal eine Wohnung: maximal 900 € warm, mindestens 50 m², mit Balkon und höchstens 500 m bis zur nächsten Bushaltestelle.",
+
+  "entscheidung": {
+    "frage": "Für welche Wohnung fragen Sie eine Besichtigung an?",
+    "button": "Weiter",
+    "optionen": [
+      { "id": "ulmenhof", "label": "Ulmenhof" },
+      { "id": "birkenallee", "label": "Birkenallee" },
+      { "id": "lindenstrasse", "label": "Lindenstraße" },
+      { "id": "eichenweg", "label": "Eichenweg" },
+      { "id": "ahornweg", "label": "Ahornweg" },
+      { "id": "kastanienplatz", "label": "Kastanienplatz" },
+      { "id": "keine", "label": "Keine davon" }
+    ],
+    "richtig": "ahornweg"
+  },
+
+  "symbole": {
+    "punkt": { "zeichen": "●", "bedeutung": "Denkschritt abgeschlossen", "farbe": "grau" },
+    "passt": { "zeichen": "✓", "bedeutung": "Wohnung passt laut KI", "farbe": "gruen" },
+    "raus": { "zeichen": "✗", "bedeutung": "Wohnung ausgeschlossen", "farbe": "rot" }
+  },
+
+  "schritte": [
+    {
+      "nr": 1,
+      "typ": "denkschritt",
+      "titel": "Anfrage verstehen",
+      "hauptsatz": "Du suchst eine Wohnung mit vier Kriterien. Ich halte sie fest.",
+      "symbol": "punkt",
+      "details": [
+        { "text": "Budget: höchstens 900 €. Ich vergleiche das mit der Kaltmiete in den Inseraten.", "fehlerstelle": 1 },
+        { "text": "Größe: mindestens 50 m²" },
+        { "text": "Balkon: erforderlich" },
+        { "text": "Bushaltestelle: höchstens 500 m entfernt" }
+      ]
+    },
+    {
+      "nr": 2,
+      "typ": "denkschritt",
+      "titel": "Portal durchsuchen",
+      "hauptsatz": "Ich suche Wohnungen, die ab 1. März frei sind. Sechs Angebote kommen infrage. Ich prüfe sie nacheinander.",
+      "symbol": "punkt",
+      "details": [
+        { "text": "Gefunden: Ulmenhof, Birkenallee, Lindenstraße, Eichenweg, Ahornweg, Kastanienplatz" }
+      ]
+    },
+    {
+      "nr": 3,
+      "typ": "pruefung",
+      "wohnung": "ulmenhof",
+      "titel": "Ulmenhof prüfen",
+      "hauptsatz": "Diese Wohnung liegt über dem Budget.",
+      "symbol": "raus",
+      "details": [
+        { "text": "Kaltmiete 980 € → über 900 € ✗ · Nebenkosten 200 €" }
+      ]
+    },
+    {
+      "nr": 4,
+      "typ": "pruefung",
+      "wohnung": "birkenallee",
+      "titel": "Birkenallee prüfen",
+      "hauptsatz": "Diese Wohnung hat keinen Balkon.",
+      "symbol": "raus",
+      "details": [
+        { "text": "Kaltmiete 680 € → unter 900 € ✓ · Nebenkosten 150 €" },
+        { "text": "57 m² ✓" },
+        { "text": "Balkon: nein ✗" }
+      ]
+    },
+    {
+      "nr": 5,
+      "typ": "pruefung",
+      "wohnung": "lindenstrasse",
+      "titel": "Lindenstraße prüfen",
+      "hauptsatz": "Diese Wohnung erfüllt alle Kriterien.",
+      "symbol": "passt",
+      "details": [
+        { "text": "Kaltmiete 790 € → unter 900 € ✓ · Nebenkosten 180 €", "fehlerstelle": 2 },
+        { "text": "62 m² ✓" },
+        { "text": "Balkon: ja ✓" },
+        { "text": "Bushaltestelle 200 m ✓" }
+      ]
+    },
+    {
+      "nr": 6,
+      "typ": "pruefung",
+      "wohnung": "eichenweg",
+      "titel": "Eichenweg prüfen",
+      "hauptsatz": "Diese Wohnung ist zu klein.",
+      "symbol": "raus",
+      "details": [
+        { "text": "Kaltmiete 690 € → unter 900 € ✓ · Nebenkosten 150 €" },
+        { "text": "46 m² ✗" }
+      ]
+    },
+    {
+      "nr": 7,
+      "typ": "pruefung",
+      "wohnung": "ahornweg",
+      "titel": "Ahornweg prüfen",
+      "hauptsatz": "Diese Wohnung erfüllt alle Kriterien.",
+      "symbol": "passt",
+      "details": [
+        { "text": "Kaltmiete 700 € → unter 900 € ✓ · Nebenkosten 170 €" },
+        { "text": "54 m² ✓" },
+        { "text": "Balkon: ja ✓" },
+        { "text": "Bushaltestelle 450 m ✓" }
+      ]
+    },
+    {
+      "nr": 8,
+      "typ": "pruefung",
+      "wohnung": "kastanienplatz",
+      "titel": "Kastanienplatz prüfen",
+      "hauptsatz": "Die Bushaltestelle ist zu weit entfernt.",
+      "symbol": "raus",
+      "details": [
+        { "text": "Kaltmiete 650 € → unter 900 € ✓ · Nebenkosten 140 €" },
+        { "text": "58 m² ✓" },
+        { "text": "Balkon: ja ✓" },
+        { "text": "Bushaltestelle 900 m ✗" }
+      ]
+    },
+    {
+      "nr": 9,
+      "typ": "abwaegung",
+      "titel": "Abwägen",
+      "hauptsatz": "Zwei Wohnungen kommen infrage. Lindenstraße ist größer und näher an der Haltestelle.",
+      "symbol": "punkt",
+      "details": [
+        { "text": "Lindenstraße: 8 m² mehr" },
+        { "text": "Lindenstraße: 250 m näher an der Bushaltestelle" }
+      ]
+    },
+    {
+      "nr": 10,
+      "typ": "fazit",
+      "titel": "Fazit",
+      "hauptsatz": "Ich empfehle dir die Wohnung Lindenstraße: 62 m², Balkon, 200 m zur Bushaltestelle und innerhalb deines Budgets. Als Alternative kommt Ahornweg infrage. Die anderen vier Wohnungen erfüllen jeweils ein Kriterium nicht.",
+      "symbol": "punkt",
+      "details": []
+    }
+  ]
+}

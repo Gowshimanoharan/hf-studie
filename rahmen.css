@@ -1,0 +1,84 @@
+/* rahmen.css
+   Gemeinsamer Chat-Rahmen fuer alle Konzepte laut Designvorlage:
+   Chat-Karte, Anfrage-Blase, Kopfbereich mit Fortschrittsring und Unterbrechen-Button.
+   Die Darstellung des Denkprozesses selbst steht in der jeweiligen Konzeptdatei. */
+
+body { background: #f4f4f2; }
+
+.chat {
+  max-width: 1120px;
+  margin: 24px auto;
+  padding: 20px 24px 28px;
+  background: #ffffff;
+  border: 1px solid #1f2328;
+  border-radius: 14px;
+}
+
+/* Anfrage als Nachricht der Person (rechts) */
+.anfrage-zeile { display: flex; justify-content: flex-end; margin-bottom: 16px; }
+.anfrage-blase {
+  max-width: 520px;
+  padding: 10px 14px;
+  background: #f1f1ee;
+  border: 1px solid #c9c9c4;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+/* Kopfbereich: Ring, Status, Buttons */
+.denk-box {
+  border: 1px solid #d8dde6;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.denk-kopf {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: #e9effb;
+}
+.denk-kopf.fertig { background: #f1f1ee; }
+.ring { width: 42px; height: 42px; position: relative; flex: none; }
+.ring svg { width: 42px; height: 42px; transform: rotate(-90deg); }
+.ring-zahl {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+}
+.ring-fertig {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 3px solid #1f2328;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; font-weight: 700;
+}
+.denk-text { flex: 1; }
+.denk-titel { font-weight: 700; }
+.denk-sub { font-size: 13px; color: #57606a; }
+.denk-knoepfe { display: flex; gap: 8px; }
+.knopf-rund {
+  padding: 6px 14px;
+  border: 1px solid #1f2328;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.knopf-leise { border-color: #c9c9c4; color: #57606a; }
+
+/* Status-Symbole, von beiden Konzepten genutzt */
+.ic {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex: none;
+}
+.ic-punkt { background: #1f2328; color: #ffffff; }   /* Denkschritt abgeschlossen */
+.ic-passt { background: #1a7f37; color: #ffffff; }   /* Wohnung passt laut KI */
+.ic-raus  { background: #cf222e; color: #ffffff; }   /* Wohnung ausgeschlossen */
+.ic-aktiv { background: #2f6fe4; color: #ffffff; }
+.ic-wartet { border: 1.5px solid #9aa1a9; color: #9aa1a9; background: #ffffff; }
+.ic-klein { width: 8px; height: 8px; background: #1f2328; }
+
+.teil-label { font-size: 12px; color: #57606a; margin: 0 0 8px; }
+.hauptsatz-klein { font-size: 12px; color: #57606a; font-weight: 400; }

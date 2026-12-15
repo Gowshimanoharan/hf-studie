@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Assistent</title>
+<!-- Designkonzept 1: Flussdiagramm -->
+<link rel="stylesheet" href="studie.css">
+<link rel="stylesheet" href="rahmen.css">
+<style>
+  /* ===== Gestaltung NUR fuer Konzept 1 (Flussdiagramm) ===== */
+  .fluss-bereich { padding: 14px 16px 18px; }
+
+  /* Reihe der Hauptschritte, von links nach rechts */
+  .fluss {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+  }
+  .pfeil { align-self: center; color: #6e7781; font-size: 13px; flex: none; }
+
+  .knoten {
+    flex: 1 1 0;
+    min-width: 86px;
+    min-height: 86px;
+    padding: 8px 6px;
+    border: 1px solid #c9c9c4;
+    border-radius: 8px;
+    background: #f1f1ee;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    text-align: center;
+    font: inherit; font-size: 12px; font-weight: 600; color: #1f2328;
+    cursor: pointer;
+  }
+  .knoten.wartet {
+    background: #ffffff; border-style: dashed; color: #8c959f; font-weight: 400; cursor: default;
+  }
+  .knoten.aktiv { background: #ffffff; border: 2px solid #2f6fe4; color: #2f6fe4; }
+  .knoten.offen { box-shadow: 0 0 0 3px #d0d7de; border-width: 2px; }
+  .knoten .hauptsatz-klein { font-size: 10.5px; line-height: 1.3; }
+  .chevron { font-size: 11px; color: #57606a; margin-top: auto; }
+
+  /* Teilschritte des geoeffneten Hauptschritts */
+  .teile {
+    margin-top: 6px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #ecebe6;
+  }
+  .teile-reihe { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; }
+  .teil {
+    width: 190px;
+    padding: 8px 10px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    background: #ffffff;
+    font-size: 12.5px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .teil.aktiv { background: #dfe9fb; border-color: #2f6fe4; }
+  .leer { font-size: 13px; color: #57606a; }
+</style>
+</head>
+<body>
+
+<div class="chat">
+  <div class="anfrage-zeile"><div class="anfrage-blase" id="anfrage"></div></div>
+
+  <div class="denk-box">
+    <div class="denk-kopf" id="denk-kopf">
+      <div id="denk-ring"></div>
+      <div class="denk-text">
+        <div class="denk-titel" id="denk-titel"></div>
+        <div class="denk-sub" id="denk-sub"></div>
+      </div>
+      <div class="denk-knoepfe">
+        <button type="button" class="knopf-rund" id="denk-pause"></button>
+        <button type="button" class="knopf-rund knopf-leise" id="denk-neu">↻ Neu starten</button>
+      </div>
+    </div>
+    <div class="fluss-bereich" id="denkprozess"></div>
+  </div>
+</div>
+
+<div id="hinweis" class="hinweis" hidden></div>
+<footer id="entscheidung" class="entscheidung"></footer>
+
+<script src="rahmen.js"></script>
+<script>
+  // ===== Darstellung Konzept 1: Flussdiagramm =====
+  // Hauptschritte als Kaesten von links nach rechts. Ein Klick auf einen
+  // begonnenen oder fertigen Schritt oeffnet darunter seine Teilschritte (Detailzeilen).
+  // Es ist immer hoechstens ein Schritt geoeffnet. Nichts oeffnet sich von selbst.
+
+  function h(tag, klasse, text) {
+    var e = document.createElement(tag);
+    if (klasse) { e.className = klasse; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+
+  // Zeichen fuer abgeschlossene Schritte (siehe skript.json -> symbole)
+  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
+
+  window.Darstellung = {
+    vorbereiten: function (skript, bereich) {
+      this.skript = skript;
+      this.bereich = bereich;
+      this.zuruecksetzen();
+      Rahmen.init(skript);
+    },
+
+    schrittStart: function (schritt) {
+      this.status[schritt.nr - 1].phase = "aktiv";
+      Rahmen.schritt(schritt.nr);
+      this.zeichnen(schritt.nr);
+    },
+
+    detailZeigen: function (schritt, index) {
+      this.status[schritt.nr - 1].anzahl = index + 1;
+      this.zeichnen();
+    },
+
+    schrittEnde: function (schritt) {
+      this.status[schritt.nr - 1].phase = "fertig";
+      this.zeichnen();
+    },
+
+    zuruecksetzen: function () {
+      this.status = this.skript.schritte.map(function () {
+        return { phase: "wartet", anzahl: 0 };
+      });
+      this.offen = null;
+      this.zeichnen();
+    },
+
+    zustand: function (z) {
+      Rahmen.zustand(z);
+    },
+
+    // ---------- Zeichnen ----------
+    zeichnen: function (scrollZu) {
+      var self = this;
+      var altesFluss = this.bereich.querySelector(".fluss");
+      var scrollLinks = altesFluss ? altesFluss.scrollLeft : 0;
+      this.bereich.innerHTML = "";
+
+      var fluss = h("div", "fluss");
+      this.skript.schritte.forEach(function (s, i) {
+        var st = self.status[i];
+        if (i > 0) { fluss.appendChild(h("span", "pfeil", "→")); }
+
+        var k = h("button", "knoten " + st.phase + (self.offen === s.nr ? " offen" : ""));
+        k.type = "button";
+        k.dataset.nr = s.nr;
+
+        var ic;
+        if (st.phase === "fertig") {
+          ic = h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]);
+        } else if (st.phase === "aktiv") {
+          ic = h("span", "ic ic-aktiv", String(s.nr));
+        } else {
+          ic = h("span", "ic ic-wartet", String(s.nr));
+        }
+        k.appendChild(ic);
+        k.appendChild(h("span", "", s.titel));
+        if (st.phase === "fertig") { k.appendChild(h("span", "hauptsatz-klein", s.hauptsatz)); }
+        if (st.phase !== "wartet" && s.details.length > 0) {
+          k.appendChild(h("span", "chevron", self.offen === s.nr ? "˄" : "˅"));
+          k.addEventListener("click", function () {
+            self.offen = (self.offen === s.nr) ? null : s.nr;
+            self.zeichnen();
+          });
+        } else {
+          k.disabled = st.phase === "wartet";
+        }
+        fluss.appendChild(k);
+      });
+      this.bereich.appendChild(fluss);
+      fluss.scrollLeft = scrollLinks;
+      if (scrollZu) {
+        var ziel = fluss.querySelector('[data-nr="' + scrollZu + '"]');
+        if (ziel) { ziel.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); }
+      }
+
+      // Teilschritte des geoeffneten Schritts
+      if (this.offen !== null) {
+        var s = this.skript.schritte[this.offen - 1];
+        var st = this.status[this.offen - 1];
+        var teile = h("div", "teile");
+        teile.appendChild(h("p", "teil-label", "Teilschritte von „" + s.titel + "“"));
+        var reihe = h("div", "teile-reihe");
+        if (st.anzahl === 0) {
+          reihe.appendChild(h("span", "leer", "Noch keine Teilschritte."));
+        }
+        for (var j = 0; j < st.anzahl; j++) {
+          if (j > 0) { reihe.appendChild(h("span", "pfeil", "→")); }
+          var neuester = st.phase === "aktiv" && j === st.anzahl - 1;
+          var karte = h("div", "teil" + (neuester ? " aktiv" : ""));
+          karte.appendChild(h("span", "ic ic-klein" + (neuester ? " ic-aktiv" : "")));
+          karte.appendChild(h("span", "", s.details[j].text));
+          reihe.appendChild(karte);
+        }
+        teile.appendChild(reihe);
+        this.bereich.appendChild(teile);
+      }
+    }
+  };
+</script>
+<script src="studie.js"></script>
+</body>
+</html>
