@@ -1,42 +1,37 @@
 // studie.js
-// Gemeinsames Grundgeruest fuer ALLE Konzepte.
-// Diese Datei kuemmert sich um alles, was in jedem Konzept gleich sein muss:
-//   - skript.json laden
-//   - den Denkprozess im festen Takt abspielen (inkl. Pausieren, Fortsetzen, Neustart)
-//   - Anfrage und "Schritt X von 10" anzeigen
-//   - die Entscheidungsleiste unten bauen
-//   - die Zeit messen und zu Tally-Formular 2 weiterleiten
+// Gemeinsames Grundgeruest fuer ALLE Konzepte. Es regelt, WANN etwas passiert:
+//   - skript.json laden, Anfrage ins Eingabefeld schreiben
+//   - Start erst, wenn die Person die Anfrage aktiv abschickt
+//   - Denkprozess nach den Zeiten in skript.json abspielen (Pausieren/Fortsetzen)
+//   - Entscheidung erst nach dem Ende des Denkprozesses anzeigen
+//   - Zeit messen und zu Tally-Formular 2 weiterleiten
 //
-// Was ein Konzept selbst machen muss: ein Objekt "window.Darstellung" bereitstellen,
-// das festlegt, WIE ein Schritt aussieht (siehe konzept-vorlage.html).
-// An dieser Datei muss fuer ein neues Konzept nichts geaendert werden.
+// Ein Konzept stellt nur "window.Darstellung" bereit und legt damit fest, WIE es aussieht.
+// Der Chat-Rahmen (Seitenleiste, Nachrichten, Eingabefeld) kommt aus rahmen.js.
 
 (function () {
   "use strict";
 
   // ===================== Einstellungen =====================
   var EINSTELLUNGEN = {
-    // Adresse von Tally-Formular 2 (nach dem Veroeffentlichen aus dem Teilen-Tab)
-    formular2Url: "https://tally.so/r/q5BZ5g",
-    // Pfad zur Skript-Datei (liegt im selben Ordner)
+    formular2Url: "https://tally.so/r/q5BZ5g", // Tally-Formular 2
     skriptUrl: "skript.json"
   };
   // =========================================================
 
   var params = new URLSearchParams(window.location.search);
-  var pid = params.get("pid");     // ID der Person (Response ID aus Formular 1)
-  var cond = params.get("cond");   // ausgelostes Konzept
-  var startZeit = Date.now();      // Zeitpunkt, an dem die Seite geladen wurde
+  var pid = params.get("pid");
+  var cond = params.get("cond");
 
-  var skript = null;        // Inhalt von skript.json
-  var ereignisse = [];      // Ablaufliste: jedes Erscheinen von Titel, Detailzeile, Hauptsatz
-  var position = 0;         // naechstes Ereignis in der Liste
-  var takt = 4000;          // Millisekunden zwischen zwei Zeilen (wird aus skript.json gelesen)
+  var skript = null;
+  var ereignisse = [];   // Ablaufliste mit Wartezeiten
+  var position = 0;
   var timer = null;
-  var faelligAm = 0;        // wann das naechste Ereignis faellig ist
-  var restMs = 0;           // verbleibende Wartezeit beim Pausieren
-  var zustand = "bereit";   // "laeuft" | "pausiert" | "beendet"
-  var wahl = "";            // gewaehlte Wohnung (id aus skript.json)
+  var faelligAm = 0;
+  var restMs = 0;
+  var zustand = "bereit"; // "bereit" | "laeuft" | "pausiert" | "beendet"
+  var startZeit = null;   // Zeitpunkt des Abschickens der Anfrage
+  var wahl = "";
 
   function el(id) { return document.getElementById(id); }
 
@@ -45,24 +40,27 @@
     if (h) { h.textContent = text; h.hidden = false; }
   }
 
-  // ---------- Ablaufliste aus dem Skript bauen ----------
-  // Pro Schritt: "start" (Titel) -> je Detailzeile ein "detail" -> "ende" (Hauptsatz + Symbol)
+  // ---------- Ablaufliste bauen ----------
+  // Jedes Ereignis hat "warte": Millisekunden nach dem vorherigen Ereignis.
   function ereignisseBauen() {
+    var Z = skript.meta.zeiten;
     var liste = [];
-    skript.schritte.forEach(function (s) {
-      liste.push({ art: "start", schritt: s });
+    skript.schritte.forEach(function (s, si) {
+      liste.push({ art: "start", schritt: s, warte: si === 0 ? 0 : Z.schrittEndeMs });
       s.details.forEach(function (d, i) {
-        liste.push({ art: "detail", schritt: s, index: i });
+        var w = (i === 0) ? Z.schrittStartMs : Z.detailMs;
+        if (d.status) {
+          liste.push({ art: "status", schritt: s, text: d.status, warte: w });
+          w = Z.statusMs;
+        }
+        liste.push({ art: "detail", schritt: s, index: i, warte: w });
       });
-      liste.push({ art: "ende", schritt: s });
+      liste.push({
+        art: "ende", schritt: s,
+        warte: s.details.length ? Z.detailMs : Z.schrittStartMs + Z.statusMs
+      });
     });
     return liste;
-  }
-
-  // Wie lange nach einem Ereignis bis zum naechsten gewartet wird:
-  // nach "ende" startet der naechste Schritt sofort, sonst ein Takt.
-  function warteNach(ereignis) {
-    return ereignis.art === "ende" ? 0 : takt;
   }
 
   // ---------- Abspielen ----------
@@ -71,10 +69,10 @@
     position += 1;
     ausfuehren(e);
     if (position >= ereignisse.length) {
-      zustandSetzen("beendet");
+      beenden();
       return;
     }
-    planen(warteNach(e));
+    planen(ereignisse[position].warte);
   }
 
   function planen(ms) {
@@ -86,55 +84,63 @@
   function ausfuehren(e) {
     var D = window.Darstellung;
     if (e.art === "start") {
-      fortschrittZeigen(e.schritt.nr);
       D.schrittStart(e.schritt);
+      if (window.Rahmen) { Rahmen.schritt(e.schritt.nr); }
+    } else if (e.art === "status") {
+      if (typeof D.statusZeigen === "function") { D.statusZeigen(e.schritt, e.text); }
     } else if (e.art === "detail") {
       D.detailZeigen(e.schritt, e.index);
     } else {
       D.schrittEnde(e.schritt);
     }
+    if (window.Rahmen) { Rahmen.nachUnten(); }
   }
 
   function zustandSetzen(neu) {
     zustand = neu;
-    if (typeof window.Darstellung.zustand === "function") {
-      window.Darstellung.zustand(neu);
-    }
+    if (window.Rahmen) { Rahmen.zustand(neu); }
+    if (typeof window.Darstellung.zustand === "function") { window.Darstellung.zustand(neu); }
   }
 
-  function fortschrittZeigen(nr) {
-    var f = el("fortschritt");
-    if (f) { f.textContent = "Schritt " + nr + " von " + skript.schritte.length; }
+  function beenden() {
+    zustandSetzen("beendet");
+    var eingabe = el("eingabe");
+    if (eingabe) { eingabe.hidden = true; }
+    var ent = el("entscheidung");
+    if (ent) { ent.hidden = false; }
+    if (window.Rahmen) { Rahmen.nachUnten(true); }
   }
 
-  // ---------- Steuerung (wird von den Buttons der Konzepte aufgerufen) ----------
+  // ---------- Steuerung ----------
   function pausieren() {
     if (zustand !== "laeuft") { return; }
     window.clearTimeout(timer);
-    restMs = Math.max(0, faelligAm - Date.now()); // angefangene Wartezeit merken
+    restMs = Math.max(0, faelligAm - Date.now());
     zustandSetzen("pausiert");
   }
 
   function fortsetzen() {
     if (zustand !== "pausiert") { return; }
     zustandSetzen("laeuft");
-    planen(restMs); // genau an der Stelle weiter, an der pausiert wurde
+    planen(restMs);
   }
 
-  function neustart() {
-    window.clearTimeout(timer);
-    position = 0;
-    window.Darstellung.zuruecksetzen();
+  // ---------- Anfrage abschicken = Start ----------
+  function abschicken() {
+    if (zustand !== "bereit") { return; }
+    startZeit = Date.now();
+    if (window.Rahmen) { Rahmen.anfrageGesendet(skript.anfrage); }
     zustandSetzen("laeuft");
-    naechstes();
+    planen(ereignisse[0].warte);
   }
 
-  // ---------- Entscheidungsleiste (in allen Konzepten identisch) ----------
+  // ---------- Entscheidung (in allen Konzepten identisch) ----------
   function entscheidungBauen() {
     var bereich = el("entscheidung");
     if (!bereich) { return; }
     var e = skript.entscheidung;
     bereich.innerHTML = "";
+    bereich.hidden = true; // erst nach dem Ende des Denkprozesses sichtbar
 
     var frage = document.createElement("p");
     frage.className = "entscheidung-frage";
@@ -148,7 +154,7 @@
     knopf.type = "button";
     knopf.className = "entscheidung-weiter";
     knopf.textContent = e.button;
-    knopf.disabled = true; // erst aktiv, wenn eine Wohnung gewaehlt ist
+    knopf.disabled = true;
     knopf.addEventListener("click", weiter);
 
     e.optionen.forEach(function (o) {
@@ -175,13 +181,13 @@
   // ---------- Weiterleitung zu Formular 2 ----------
   function weiter() {
     if (!wahl) { return; }
-    var t = Math.round((Date.now() - startZeit) / 1000); // Sekunden seit dem Laden
+    // t = Sekunden vom Abschicken der Anfrage bis zum Klick auf "Weiter"
+    var t = Math.round((Date.now() - startZeit) / 1000);
     var ziel = EINSTELLUNGEN.formular2Url +
       "?pid=" + encodeURIComponent(pid) +
       "&cond=" + encodeURIComponent(cond) +
       "&choice=" + encodeURIComponent(wahl) +
       "&t=" + t;
-    // replace: Mit "Zurueck" kommt man nicht wieder auf die Visualisierung
     window.location.replace(ziel);
   }
 
@@ -200,17 +206,10 @@
       .then(function (antwort) { return antwort.json(); })
       .then(function (daten) {
         skript = daten;
-        takt = skript.meta.taktSekunden * 1000;
         ereignisse = ereignisseBauen();
-
-        var anfrage = el("anfrage");
-        if (anfrage) { anfrage.textContent = skript.anfrage; }
-
         entscheidungBauen();
         window.Darstellung.vorbereiten(skript, el("denkprozess"));
-
-        zustandSetzen("laeuft");
-        naechstes();
+        if (window.Rahmen) { Rahmen.init(skript, abschicken); }
       })
       .catch(function () {
         hinweisZeigen("Fehler: skript.json konnte nicht geladen werden. " +
@@ -218,11 +217,9 @@
       });
   }
 
-  // Funktionen, die die Konzepte fuer ihre Buttons nutzen koennen
   window.Studie = {
     pausieren: pausieren,
     fortsetzen: fortsetzen,
-    neustart: neustart,
     zustand: function () { return zustand; }
   };
 

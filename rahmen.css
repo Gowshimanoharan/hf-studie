@@ -1,84 +1,117 @@
 /* rahmen.css
-   Gemeinsamer Chat-Rahmen fuer alle Konzepte laut Designvorlage:
-   Chat-Karte, Anfrage-Blase, Kopfbereich mit Fortschrittsring und Unterbrechen-Button.
+   Gemeinsamer Chat-Rahmen im Stil einer klassischen LLM-Oberflaeche.
    Die Darstellung des Denkprozesses selbst steht in der jeweiligen Konzeptdatei. */
 
-body { background: #f4f4f2; }
+html, body { height: 100%; }
+body { padding-bottom: 0; background: #ffffff; }
 
-.chat {
-  max-width: 1120px;
-  margin: 24px auto;
-  padding: 20px 24px 28px;
-  background: #ffffff;
-  border: 1px solid #1f2328;
-  border-radius: 14px;
-}
+#app { display: flex; height: 100vh; }
 
-/* Anfrage als Nachricht der Person (rechts) */
-.anfrage-zeile { display: flex; justify-content: flex-end; margin-bottom: 16px; }
-.anfrage-blase {
-  max-width: 520px;
-  padding: 10px 14px;
-  background: #f1f1ee;
-  border: 1px solid #c9c9c4;
-  border-radius: 10px;
+/* ---------- Seitenleiste ---------- */
+.seitenleiste {
+  width: 240px; flex: none;
+  background: #f7f7f5; border-right: 1px solid #e6e6e3;
+  padding: 16px 12px;
+  display: flex; flex-direction: column; gap: 6px;
   font-size: 14px;
 }
+.logo { font-weight: 700; padding: 4px 8px 12px; }
+.neuer-chat {
+  text-align: left; padding: 8px 10px; border: 1px solid #e0e0dc; border-radius: 8px;
+  background: #ffffff; color: #57606a; font: inherit; cursor: default;
+}
+.verlauf-titel { margin-top: 14px; padding: 0 8px; font-size: 12px; color: #8c959f; }
+.verlauf-eintrag { padding: 7px 10px; border-radius: 8px; color: #424a53; }
+.verlauf-eintrag.aktiv { background: #ebebe7; color: #1f2328; }
+.verlauf-eintrag.platzhalter::after {
+  content: ""; display: block; height: 9px; width: 80%; border-radius: 5px; background: #e2e2de;
+}
+.verlauf-eintrag.platzhalter.kurz::after { width: 55%; }
+.nutzer { margin-top: auto; padding: 8px; }
+.avatar {
+  display: inline-flex; width: 32px; height: 32px; border-radius: 50%;
+  align-items: center; justify-content: center;
+  background: #1f2328; color: #ffffff; font-size: 12px; font-weight: 600;
+}
 
-/* Kopfbereich: Ring, Status, Buttons */
-.denk-box {
-  border: 1px solid #d8dde6;
-  border-radius: 10px;
-  background: #ffffff;
-  overflow: hidden;
+/* ---------- Hauptbereich ---------- */
+.haupt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.verlauf { flex: 1; overflow-y: auto; }
+.chat-spalte { max-width: var(--chat-breite, 860px); margin: 0 auto; padding: 0 24px; }
+.verlauf .chat-spalte { padding-top: 28px; padding-bottom: 28px; }
+
+.willkommen { margin-top: 18vh; text-align: center; font-size: 26px; font-weight: 600; color: #424a53; }
+
+.nachricht-nutzer { display: flex; justify-content: flex-end; margin-bottom: 22px; }
+.anfrage-blase {
+  max-width: 560px; padding: 10px 16px;
+  background: #f1f1ee; border-radius: 18px; font-size: 15px;
 }
-.denk-kopf {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
-  background: #e9effb;
-}
-.denk-kopf.fertig { background: #f1f1ee; }
-.ring { width: 42px; height: 42px; position: relative; flex: none; }
-.ring svg { width: 42px; height: 42px; transform: rotate(-90deg); }
-.ring-zahl {
-  position: absolute; inset: 0;
+
+.nachricht-ki { display: flex; gap: 12px; align-items: flex-start; }
+.ki-avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
   display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 700;
+  background: #2f6fe4; color: #ffffff; font-size: 11px; font-weight: 700;
 }
+.denk-box { flex: 1; min-width: 0; border: 1px solid #e0e4ea; border-radius: 12px; overflow: hidden; }
+.denk-kopf { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #f3f6fc; }
+.denk-kopf.fertig { background: #f6f6f4; }
+.ring { width: 38px; height: 38px; position: relative; flex: none; }
+.ring svg { width: 38px; height: 38px; transform: rotate(-90deg); }
+.ring-zahl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; }
 .ring-fertig {
-  width: 42px; height: 42px; border-radius: 50%;
-  border: 3px solid #1f2328;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 22px; font-weight: 700;
+  width: 38px; height: 38px; border-radius: 50%; border: 2.5px solid #1f2328;
+  display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700;
 }
 .denk-text { flex: 1; }
-.denk-titel { font-weight: 700; }
-.denk-sub { font-size: 13px; color: #57606a; }
-.denk-knoepfe { display: flex; gap: 8px; }
+.denk-titel { font-weight: 700; font-size: 15px; }
+.denk-sub { font-size: 12.5px; color: #57606a; }
 .knopf-rund {
-  padding: 6px 14px;
-  border: 1px solid #1f2328;
-  border-radius: 999px;
-  background: #ffffff;
-  font-size: 13px;
-  cursor: pointer;
+  padding: 6px 14px; border: 1px solid #1f2328; border-radius: 999px;
+  background: #ffffff; font-size: 13px; cursor: pointer;
 }
-.knopf-leise { border-color: #c9c9c4; color: #57606a; }
+.denk-inhalt { padding: 12px 14px; }
 
-/* Status-Symbole, von beiden Konzepten genutzt */
+/* ---------- Unten: Eingabefeld und Entscheidung ---------- */
+.unten { flex: none; padding: 8px 0 18px; background: #ffffff; }
+.eingabe {
+  display: flex; align-items: flex-end; gap: 10px;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid #d0d7de; border-radius: 22px; background: #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+}
+.eingabe textarea {
+  flex: 1; border: none; resize: none; outline: none;
+  font: inherit; font-size: 15px; background: transparent; color: #1f2328;
+}
+.senden {
+  width: 36px; height: 36px; border-radius: 50%; border: none; flex: none;
+  background: #1f2328; color: #ffffff; font-size: 18px; cursor: pointer;
+}
+.senden:disabled { background: #d0d7de; cursor: default; }
+.eingabe-hinweis { margin-top: 6px; font-size: 12.5px; color: #57606a; text-align: center; }
+
+/* ---------- Status-Symbole, von allen Konzepten genutzt ---------- */
 .ic {
   width: 20px; height: 20px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 12px; font-weight: 700; flex: none;
 }
-.ic-punkt { background: #1f2328; color: #ffffff; }   /* Denkschritt abgeschlossen */
-.ic-passt { background: #1a7f37; color: #ffffff; }   /* Wohnung passt laut KI */
-.ic-raus  { background: #cf222e; color: #ffffff; }   /* Wohnung ausgeschlossen */
+.ic-punkt { background: #1f2328; color: #ffffff; }
+.ic-passt { background: #1a7f37; color: #ffffff; }
+.ic-raus  { background: #cf222e; color: #ffffff; }
 .ic-aktiv { background: #2f6fe4; color: #ffffff; }
 .ic-wartet { border: 1.5px solid #9aa1a9; color: #9aa1a9; background: #ffffff; }
 .ic-klein { width: 8px; height: 8px; background: #1f2328; }
 
+/* Statusupdate waehrend ein Schritt laeuft (wie bei aktuellen LLMs) */
+.status-zeile {
+  font-size: 12.5px; color: #2f6fe4; font-style: italic;
+  animation: status-puls 1.6s ease-in-out infinite;
+}
+@keyframes status-puls { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.pausiert .status-zeile { animation-play-state: paused; }
+
 .teil-label { font-size: 12px; color: #57606a; margin: 0 0 8px; }
-.hauptsatz-klein { font-size: 12px; color: #57606a; font-weight: 400; }
+.hauptsatz-klein { font-size: 12.5px; color: #57606a; font-weight: 400; }

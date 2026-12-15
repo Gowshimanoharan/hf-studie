@@ -2,50 +2,48 @@
 
 Webseiten für die Hauptstudie. Ablauf für Probanden:
 
-Tally-Formular 1 → `start.html` → `konzept1.html` oder `konzept2.html` → Tally-Formular 2
+Tally-Formular 1 → `start.html` (lost das Konzept aus) → `konzept1.html` oder `konzept2.html` → Tally-Formular 2
+
+Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab → Denkprozess läuft (ca. 45 s, pausierbar) → danach erscheint die Auswahl der drei empfohlenen Wohnungen → „Weiter“ leitet zu Formular 2.
 
 ## Dateien
 
 | Datei | Aufgabe | Wer ändert sie? |
 | --- | --- | --- |
-| `skript.json` | Alle Texte des Denkprozesses, Takt, Entscheidungsoptionen | nur bei inhaltlichen Änderungen, gemeinsam abgestimmt |
-| `studie.js` | Gemeinsames Grundgerüst: Abspielen im Takt, Pausieren/Fortsetzen/Neustart, Entscheidungsleiste, Zeitmessung, Weiterleitung zu Formular 2 | normalerweise niemand |
-| `studie.css` | Gemeinsame Gestaltung, v. a. die Entscheidungsleiste (muss überall gleich sein) | normalerweise niemand |
-| `rahmen.css`, `rahmen.js` | Gemeinsamer Chat-Rahmen der Konzepte 1 und 2: Fortschrittsring, „Denkt nach …“, Unterbrechen/Fortsetzen, Neu starten, Karte „Meine Empfehlung“ | normalerweise niemand |
-| `rahmen.css`, `rahmen.js` | Gemeinsamer Chat-Rahmen laut Designvorlage: Anfrage-Blase, Kopf mit Fortschrittsring, "Unterbrechen"/"Fortsetzen", "Neu starten" | nur wenn sich der gemeinsame Rahmen ändert |
+| `skript.json` | Alle Texte des Denkprozesses inkl. Statusupdates, Zeiten, Antwortoptionen | nur gemeinsam abgestimmt |
+| `studie.js` | Ablauf: Start beim Abschicken, Abspielen nach Zeiten, Pausieren/Fortsetzen, Entscheidung am Ende, Zeitmessung, Weiterleitung zu Formular 2 | normalerweise niemand |
+| `studie.css` | Grundschrift und Entscheidungs-Kasten (muss überall gleich sein) | normalerweise niemand |
+| `rahmen.js`, `rahmen.css` | Chat-Oberfläche wie bei einem LLM: Seitenleiste, Nachrichten, Eingabefeld, Kopf der Denk-Box mit Fortschrittsring und Pause-Knopf | nur wenn sich der gemeinsame Rahmen ändert |
 | `start.html` | Lost das Konzept aus und leitet weiter | nur wenn ein Konzept dazukommt |
-| `konzept-vorlage.html` | Schlichte Platzhalter-Darstellung, Ausgangspunkt für jedes Konzept | – |
-| `konzept1.html` | Designkonzept 1: Flussdiagramm | Konzept-Team 1 |
+| `konzept1.html` | Designkonzept 1: Flussdiagramm (zoom- und verschiebbar) | Konzept-Team 1 |
 | `konzept2.html` | Designkonzept 2: Liste mit hüpfendem Ball | Konzept-Team 2 |
+| `konzept-vorlage.html` | Minimale Vorlage für ein neues Konzept | – |
 
-## Ein Konzept umsetzen
+## Ein neues Konzept einbauen
 
-In `konzeptX.html` wird nur zweierlei angepasst:
-
-1. **Gestaltung** im `<style>`-Block und das HTML-Gerüst (wo Anfrage, Fortschritt und Steuerung sitzen).
-2. **Das Objekt `window.Darstellung`** mit fünf Funktionen, die `studie.js` im richtigen Moment aufruft:
+1. `konzept-vorlage.html` kopieren, z. B. als `konzept3.html`.
+2. Im `<style>`-Block die Gestaltung anpassen. Breite der Chatspalte: `data-breite` im `<div id="app">`.
+3. Im Objekt `window.Darstellung` festlegen, wie die Schritte aussehen. `studie.js` ruft diese Funktionen auf:
 
 | Funktion | Wann | Was das Konzept tut |
 | --- | --- | --- |
-| `vorbereiten(skript, bereich)` | einmal zu Beginn | Skript und Zeichenbereich merken |
-| `schrittStart(schritt)` | ein Schritt beginnt | Titel anzeigen, Ladeindikator |
-| `detailZeigen(schritt, index)` | alle 4 s | eine Detailzeile anzeigen (`schritt.details[index].text`) |
-| `schrittEnde(schritt)` | Schritt abgeschlossen | Hauptsatz + Symbol anzeigen |
-| `zuruecksetzen()` | Neustart | Anzeige leeren |
-| `zustand(z)` (optional) | Zustand ändert sich | Buttons/Status anpassen: `"laeuft"`, `"pausiert"`, `"beendet"` |
+| `vorbereiten(skript, bereich)` | einmal nach dem Laden | Skript und Zeichenbereich merken, alle Schritte als „wartet“ zeichnen |
+| `schrittStart(schritt)` | ein Schritt beginnt | Schritt als aktiv zeigen, `schritt.startStatus` als Statusupdate |
+| `statusZeigen(schritt, text)` | neues Statusupdate | Statuszeile des aktiven Schritts ersetzen |
+| `detailZeigen(schritt, index)` | eine Detailzeile erscheint | `schritt.details[index].text` verfügbar machen (z. B. im aufklappbaren Bereich) |
+| `schrittEnde(schritt)` | Schritt abgeschlossen | Hauptsatz (`schritt.hauptsatz`) und Symbol (`schritt.symbol`) zeigen |
+| `zustand(z)` (optional) | Zustand ändert sich | `"laeuft"`, `"pausiert"`, `"beendet"` |
 
-Diese Elemente-IDs füllt `studie.js` automatisch, wenn es sie gibt:
-`anfrage`, `fortschritt`, `denkprozess`, `entscheidung`, `hinweis`.
+4. In `start.html` eine Zeile ergänzen: `3: "konzept3.html"`.
 
-Buttons für die Steuerung rufen auf: `Studie.pausieren()`, `Studie.fortsetzen()`, `Studie.neustart()`.
+**Regeln:** Texte nie direkt ins Konzept schreiben, immer aus `skript` lesen. Zeit nie selbst steuern, das macht `studie.js`. Kopf, Eingabefeld und Entscheidung kommen automatisch aus `rahmen.js` und `studie.js`.
 
-**Wichtig:** Texte nie direkt ins Konzept schreiben, immer aus `skript` lesen. Zeit nie selbst steuern, das macht `studie.js`.
+## Geschwindigkeit ändern
+
+In `skript.json` unter `meta.zeiten` (Millisekunden): `schrittStartMs`, `statusMs`, `detailMs`, `schrittEndeMs`.
 
 ## Testen
 
-Die Seiten müssen über einen Webserver laufen, nicht per Doppelklick (sonst kann `skript.json` nicht geladen werden).
+Online: `https://gowshimanoharan.github.io/hf-studie/konzept1.html?pid=test&cond=1`
 
-- Online: `https://<github-name>.github.io/<repository>/konzept1.html?pid=test&cond=1`
-- Lokal: im Ordner `python3 -m http.server` ausführen und `http://localhost:8000/konzept1.html?pid=test&cond=1` öffnen, oder in VS Code die Erweiterung „Live Server“ nutzen.
-
-Ohne `?pid=...&cond=...` zeigt die Seite nur den Hinweis „Bitte starten Sie die Studie über den Link in der Einladung.“
+Lokal: im Ordner `python3 -m http.server` ausführen und `http://localhost:8000/konzept1.html?pid=test&cond=1` öffnen (nicht per Doppelklick, sonst kann `skript.json` nicht geladen werden).

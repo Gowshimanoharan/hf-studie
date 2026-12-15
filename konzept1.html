@@ -9,90 +9,83 @@
 <link rel="stylesheet" href="rahmen.css">
 <style>
   /* ===== Gestaltung NUR fuer Konzept 1 (Flussdiagramm) ===== */
-  .fluss-bereich { padding: 14px 16px 18px; }
 
-  /* Reihe der Hauptschritte, von links nach rechts */
+  /* Zoom-Leiste ueber dem Diagramm */
+  .zoom-leiste {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 8px; font-size: 12.5px; color: #57606a;
+  }
+  .zoom-leiste .tipp { margin-right: auto; }
+  .zoom-leiste button {
+    min-width: 30px; height: 28px; padding: 0 8px;
+    border: 1px solid #d0d7de; border-radius: 6px; background: #ffffff;
+    font: inherit; font-size: 13px; color: #1f2328; cursor: pointer;
+  }
+  .zoom-wert { min-width: 44px; text-align: center; }
+
+  /* Leinwand: sichtbarer Ausschnitt, darin das verschiebbare/zoombare Diagramm */
+  .leinwand {
+    position: relative; overflow: hidden;
+    border: 1px solid #e6e6e3; border-radius: 10px;
+    background-color: #fbfbfa;
+    background-image: radial-gradient(#e3e3df 1px, transparent 1px);
+    background-size: 16px 16px;
+    cursor: grab; touch-action: none; user-select: none;
+  }
+  .leinwand.ziehen { cursor: grabbing; }
   .fluss {
-    display: flex;
-    align-items: stretch;
-    gap: 4px;
-    overflow-x: auto;
-    padding: 4px 2px 10px;
+    position: absolute; left: 0; top: 0;
+    display: flex; align-items: stretch; gap: 0;
+    width: max-content;
+    transform-origin: 0 0;
+    transition: transform 0.35s ease;
   }
-  .pfeil { align-self: center; color: #6e7781; font-size: 13px; flex: none; }
+  .leinwand.ziehen .fluss { transition: none; }
+  .pfeil { align-self: center; width: 28px; text-align: center; color: #6e7781; font-size: 16px; flex: none; }
 
+  /* Hauptschritte (breiter als in der Vorlage) */
   .knoten {
-    flex: 1 1 0;
-    min-width: 86px;
-    min-height: 86px;
-    padding: 8px 6px;
-    border: 1px solid #c9c9c4;
-    border-radius: 8px;
-    background: #f1f1ee;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    text-align: center;
-    font: inherit; font-size: 12px; font-weight: 600; color: #1f2328;
-    cursor: pointer;
+    flex: none; width: 210px; min-height: 96px;
+    padding: 10px 12px;
+    border: 1px solid #c9c9c4; border-radius: 10px; background: #f1f1ee;
+    display: flex; flex-direction: column; gap: 6px;
+    text-align: left; font: inherit; color: #1f2328; cursor: pointer;
   }
-  .knoten.wartet {
-    background: #ffffff; border-style: dashed; color: #8c959f; font-weight: 400; cursor: default;
-  }
-  .knoten.aktiv { background: #ffffff; border: 2px solid #2f6fe4; color: #2f6fe4; }
-  .knoten.offen { box-shadow: 0 0 0 3px #d0d7de; border-width: 2px; }
-  .knoten .hauptsatz-klein { font-size: 10.5px; line-height: 1.3; }
-  .chevron { font-size: 11px; color: #57606a; margin-top: auto; }
+  .knoten.wartet { background: #ffffff; border-style: dashed; color: #8c959f; cursor: grab; }
+  .knoten.aktiv { background: #ffffff; border: 2px solid #2f6fe4; }
+  .knoten.offen { box-shadow: 0 0 0 3px #c7d3e6; }
+  .knoten-kopf { display: flex; align-items: center; gap: 8px; }
+  .knoten-titel { flex: 1; font-size: 13.5px; font-weight: 600; }
+  .knoten.wartet .knoten-titel { font-weight: 400; }
+  .knoten.aktiv .knoten-titel { color: #2f6fe4; }
+  .chevron { font-size: 11px; color: #57606a; }
 
   /* Teilschritte des geoeffneten Hauptschritts */
   .teile {
-    margin-top: 6px;
-    padding: 12px;
-    border-radius: 8px;
-    background: #ecebe6;
+    margin-top: 10px; padding: 12px;
+    border-radius: 8px; background: #ecebe6;
   }
-  .teile-reihe { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; }
+  .teile-reihe { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; row-gap: 8px; }
   .teil {
-    width: 190px;
-    padding: 8px 10px;
-    border: 1px solid #d0d7de;
-    border-radius: 6px;
-    background: #ffffff;
-    font-size: 12.5px;
-    display: flex; flex-direction: column; gap: 6px;
+    width: 200px; padding: 8px 10px;
+    border: 1px solid #d0d7de; border-radius: 6px; background: #ffffff;
+    font-size: 12.5px; display: flex; flex-direction: column; gap: 6px;
   }
   .teil.aktiv { background: #dfe9fb; border-color: #2f6fe4; }
   .leer { font-size: 13px; color: #57606a; }
 </style>
 </head>
 <body>
-
-<div class="chat">
-  <div class="anfrage-zeile"><div class="anfrage-blase" id="anfrage"></div></div>
-
-  <div class="denk-box">
-    <div class="denk-kopf" id="denk-kopf">
-      <div id="denk-ring"></div>
-      <div class="denk-text">
-        <div class="denk-titel" id="denk-titel"></div>
-        <div class="denk-sub" id="denk-sub"></div>
-      </div>
-      <div class="denk-knoepfe">
-        <button type="button" class="knopf-rund" id="denk-pause"></button>
-        <button type="button" class="knopf-rund knopf-leise" id="denk-neu">↻ Neu starten</button>
-      </div>
-    </div>
-    <div class="fluss-bereich" id="denkprozess"></div>
-  </div>
-</div>
-
-<div id="hinweis" class="hinweis" hidden></div>
-<footer id="entscheidung" class="entscheidung"></footer>
+<div id="app" data-breite="1100"></div>
 
 <script src="rahmen.js"></script>
 <script>
   // ===== Darstellung Konzept 1: Flussdiagramm =====
-  // Hauptschritte als Kaesten von links nach rechts. Ein Klick auf einen
-  // begonnenen oder fertigen Schritt oeffnet darunter seine Teilschritte (Detailzeilen).
-  // Es ist immer hoechstens ein Schritt geoeffnet. Nichts oeffnet sich von selbst.
+  // Hauptschritte als Kaesten von links nach rechts auf einer Leinwand, die man
+  // verschieben (ziehen, Shift + Mausrad, Pfeil-Knoepfe) und zoomen kann
+  // (Strg + Mausrad, Plus/Minus, "Ganz anzeigen"). Der aktive Schritt zeigt sein
+  // Statusupdate. Ein Klick auf einen begonnenen oder fertigen Schritt oeffnet
+  // darunter seine Teilschritte. Hoechstens einer ist offen.
 
   function h(tag, klasse, text) {
     var e = document.createElement(tag);
@@ -101,21 +94,36 @@
     return e;
   }
 
-  // Zeichen fuer abgeschlossene Schritte (siehe skript.json -> symbole)
   var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
+  var RAND = 16;          // Abstand des Diagramms zum Rand der Leinwand
+  var MIN_ZOOM = 0.35, MAX_ZOOM = 1.6;
+  var MAX_HOEHE = 460;    // maximale Hoehe der Leinwand
 
   window.Darstellung = {
     vorbereiten: function (skript, bereich) {
       this.skript = skript;
       this.bereich = bereich;
-      this.zuruecksetzen();
-      Rahmen.init(skript);
+      this.status = skript.schritte.map(function () {
+        return { phase: "wartet", anzahl: 0, status: "" };
+      });
+      this.offen = null;
+      this.zoom = 1; this.x = RAND; this.y = RAND;
+      this.manuellBis = 0;   // bis wann die Ansicht nicht automatisch mitlaeuft
+      this.aufbauen();
+      this.zeichnen();
     },
 
     schrittStart: function (schritt) {
-      this.status[schritt.nr - 1].phase = "aktiv";
-      Rahmen.schritt(schritt.nr);
-      this.zeichnen(schritt.nr);
+      var st = this.status[schritt.nr - 1];
+      st.phase = "aktiv";
+      st.status = schritt.startStatus || "";
+      this.zeichnen();
+      this.mitlaufen();
+    },
+
+    statusZeigen: function (schritt, text) {
+      this.status[schritt.nr - 1].status = text;
+      this.zeichnen();
     },
 
     detailZeigen: function (schritt, index) {
@@ -128,84 +136,199 @@
       this.zeichnen();
     },
 
-    zuruecksetzen: function () {
-      this.status = this.skript.schritte.map(function () {
-        return { phase: "wartet", anzahl: 0 };
-      });
-      this.offen = null;
-      this.zeichnen();
+    zustand: function (z) {
+      this.bereich.classList.toggle("pausiert", z === "pausiert");
     },
 
-    zustand: function (z) {
-      Rahmen.zustand(z);
+    // ---------- Einmaliger Aufbau: Zoom-Leiste, Leinwand, Teilschritt-Bereich ----------
+    aufbauen: function () {
+      var self = this;
+      this.bereich.innerHTML = "";
+
+      var leiste = h("div", "zoom-leiste");
+      leiste.appendChild(h("span", "tipp", "Ziehen oder Shift + Mausrad: verschieben · Strg + Mausrad: zoomen"));
+      function knopf(text, titel, aktion) {
+        var b = h("button", "", text);
+        b.type = "button"; b.title = titel;
+        b.addEventListener("click", aktion);
+        leiste.appendChild(b);
+        return b;
+      }
+      knopf("◀", "Nach links", function () { self.verschieben(240); });
+      knopf("▶", "Nach rechts", function () { self.verschieben(-240); });
+      knopf("−", "Herauszoomen", function () { self.zoomen(1 / 1.2); });
+      this.zoomAnzeige = h("span", "zoom-wert", "100 %");
+      leiste.appendChild(this.zoomAnzeige);
+      knopf("+", "Hineinzoomen", function () { self.zoomen(1.2); });
+      knopf("Ganz anzeigen", "Ganzes Diagramm einpassen", function () { self.einpassen(); });
+
+      this.leinwand = h("div", "leinwand");
+      this.fluss = h("div", "fluss");
+      this.leinwand.appendChild(this.fluss);
+      this.teileBereich = h("div");
+
+      this.bereich.appendChild(leiste);
+      this.bereich.appendChild(this.leinwand);
+      this.bereich.appendChild(this.teileBereich);
+
+      // Ziehen mit der Maus / dem Finger
+      var zug = null;
+      this.leinwand.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) { return; }
+        zug = { px: e.clientX, py: e.clientY, x: self.x, y: self.y, bewegt: false };
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (!zug) { return; }
+        var dx = e.clientX - zug.px, dy = e.clientY - zug.py;
+        if (!zug.bewegt && Math.abs(dx) + Math.abs(dy) > 4) {
+          zug.bewegt = true;
+          self.leinwand.classList.add("ziehen");
+        }
+        if (zug.bewegt) {
+          self.x = zug.x + dx; self.y = zug.y + dy;
+          self.manuellBis = Date.now() + 8000;
+          self.anwenden();
+        }
+      });
+      window.addEventListener("pointerup", function () {
+        if (zug && zug.bewegt) { self.klickSperre = true; }
+        zug = null;
+        self.leinwand.classList.remove("ziehen");
+      });
+      // Nach dem Ziehen keinen Klick auf einen Kasten ausloesen
+      this.leinwand.addEventListener("click", function (e) {
+        if (self.klickSperre) { e.stopPropagation(); e.preventDefault(); self.klickSperre = false; }
+      }, true);
+
+      // Mausrad: Strg = zoomen, Shift oder seitliches Scrollen = verschieben
+      this.leinwand.addEventListener("wheel", function (e) {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          var r = self.leinwand.getBoundingClientRect();
+          self.zoomen(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left, e.clientY - r.top);
+        } else if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+          e.preventDefault();
+          self.verschieben(-(e.shiftKey ? e.deltaY : e.deltaX));
+        }
+      }, { passive: false });
+
+      window.addEventListener("resize", function () { self.anwenden(); });
+    },
+
+    // ---------- Ansicht: verschieben, zoomen, einpassen ----------
+    verschieben: function (dx) {
+      this.x += dx;
+      this.manuellBis = Date.now() + 8000;
+      this.anwenden();
+    },
+
+    zoomen: function (faktor, mx, my) {
+      var alt = this.zoom;
+      var neu = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, alt * faktor));
+      if (mx === undefined) { mx = this.leinwand.clientWidth / 2; my = this.leinwand.clientHeight / 2; }
+      // Punkt unter der Maus bleibt an seiner Stelle
+      this.x = mx - (mx - this.x) * (neu / alt);
+      this.y = my - (my - this.y) * (neu / alt);
+      this.zoom = neu;
+      this.manuellBis = Date.now() + 8000;
+      this.anwenden();
+    },
+
+    einpassen: function () {
+      var breite = this.leinwand.clientWidth - 2 * RAND;
+      this.zoom = Math.min(1, Math.max(MIN_ZOOM, breite / this.fluss.offsetWidth));
+      this.x = RAND; this.y = RAND;
+      this.manuellBis = Date.now() + 8000;
+      this.anwenden();
+    },
+
+    // Position begrenzen und auf das Diagramm anwenden
+    anwenden: function () {
+      var s = this.zoom;
+      var inhaltB = this.fluss.offsetWidth * s, inhaltH = this.fluss.offsetHeight * s;
+      var hoehe = Math.min(MAX_HOEHE, inhaltH + 2 * RAND);
+      this.leinwand.style.height = hoehe + "px";
+      var vb = this.leinwand.clientWidth, vh = hoehe;
+
+      if (inhaltB + 2 * RAND <= vb) { this.x = RAND; }
+      else { this.x = Math.min(RAND, Math.max(vb - inhaltB - RAND, this.x)); }
+      if (inhaltH + 2 * RAND <= vh) { this.y = RAND; }
+      else { this.y = Math.min(RAND, Math.max(vh - inhaltH - RAND, this.y)); }
+
+      this.fluss.style.transform = "translate(" + this.x + "px," + this.y + "px) scale(" + s + ")";
+      this.zoomAnzeige.textContent = Math.round(s * 100) + " %";
+    },
+
+    // Aktiven Schritt ins Bild holen, ausser die Person hat gerade selbst navigiert
+    mitlaufen: function () {
+      if (Date.now() < this.manuellBis) { return; }
+      var k = this.fluss.querySelector(".knoten.aktiv");
+      if (!k) { return; }
+      var s = this.zoom, vb = this.leinwand.clientWidth;
+      var links = k.offsetLeft * s + this.x, rechts = links + k.offsetWidth * s;
+      if (rechts > vb - RAND) { this.x -= rechts - (vb - RAND); }
+      if (links < RAND) { this.x += RAND - links; }
+      this.anwenden();
     },
 
     // ---------- Zeichnen ----------
-    zeichnen: function (scrollZu) {
+    zeichnen: function () {
       var self = this;
-      var altesFluss = this.bereich.querySelector(".fluss");
-      var scrollLinks = altesFluss ? altesFluss.scrollLeft : 0;
-      this.bereich.innerHTML = "";
+      this.fluss.innerHTML = "";
 
-      var fluss = h("div", "fluss");
       this.skript.schritte.forEach(function (s, i) {
         var st = self.status[i];
-        if (i > 0) { fluss.appendChild(h("span", "pfeil", "→")); }
+        if (i > 0) { self.fluss.appendChild(h("span", "pfeil", "→")); }
 
         var k = h("button", "knoten " + st.phase + (self.offen === s.nr ? " offen" : ""));
         k.type = "button";
-        k.dataset.nr = s.nr;
-
-        var ic;
+        var kopf = h("div", "knoten-kopf");
         if (st.phase === "fertig") {
-          ic = h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]);
+          kopf.appendChild(h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]));
         } else if (st.phase === "aktiv") {
-          ic = h("span", "ic ic-aktiv", String(s.nr));
+          kopf.appendChild(h("span", "ic ic-aktiv", String(s.nr)));
         } else {
-          ic = h("span", "ic ic-wartet", String(s.nr));
+          kopf.appendChild(h("span", "ic ic-wartet", String(s.nr)));
         }
-        k.appendChild(ic);
-        k.appendChild(h("span", "", s.titel));
-        if (st.phase === "fertig") { k.appendChild(h("span", "hauptsatz-klein", s.hauptsatz)); }
-        if (st.phase !== "wartet" && s.details.length > 0) {
-          k.appendChild(h("span", "chevron", self.offen === s.nr ? "˄" : "˅"));
+        kopf.appendChild(h("span", "knoten-titel", s.titel));
+        var klappbar = st.phase !== "wartet" && s.details.length > 0;
+        if (klappbar) { kopf.appendChild(h("span", "chevron", self.offen === s.nr ? "˄" : "˅")); }
+        k.appendChild(kopf);
+
+        if (st.phase === "aktiv" && st.status) { k.appendChild(h("div", "status-zeile", st.status)); }
+        if (st.phase === "fertig") { k.appendChild(h("div", "hauptsatz-klein", s.hauptsatz)); }
+
+        if (klappbar) {
           k.addEventListener("click", function () {
             self.offen = (self.offen === s.nr) ? null : s.nr;
             self.zeichnen();
           });
-        } else {
-          k.disabled = st.phase === "wartet";
         }
-        fluss.appendChild(k);
+        self.fluss.appendChild(k);
       });
-      this.bereich.appendChild(fluss);
-      fluss.scrollLeft = scrollLinks;
-      if (scrollZu) {
-        var ziel = fluss.querySelector('[data-nr="' + scrollZu + '"]');
-        if (ziel) { ziel.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" }); }
-      }
+      this.anwenden();
+      this.teileZeichnen();
+    },
 
-      // Teilschritte des geoeffneten Schritts
-      if (this.offen !== null) {
-        var s = this.skript.schritte[this.offen - 1];
-        var st = this.status[this.offen - 1];
-        var teile = h("div", "teile");
-        teile.appendChild(h("p", "teil-label", "Teilschritte von „" + s.titel + "“"));
-        var reihe = h("div", "teile-reihe");
-        if (st.anzahl === 0) {
-          reihe.appendChild(h("span", "leer", "Noch keine Teilschritte."));
-        }
-        for (var j = 0; j < st.anzahl; j++) {
-          if (j > 0) { reihe.appendChild(h("span", "pfeil", "→")); }
-          var neuester = st.phase === "aktiv" && j === st.anzahl - 1;
-          var karte = h("div", "teil" + (neuester ? " aktiv" : ""));
-          karte.appendChild(h("span", "ic ic-klein" + (neuester ? " ic-aktiv" : "")));
-          karte.appendChild(h("span", "", s.details[j].text));
-          reihe.appendChild(karte);
-        }
-        teile.appendChild(reihe);
-        this.bereich.appendChild(teile);
+    teileZeichnen: function () {
+      this.teileBereich.innerHTML = "";
+      if (this.offen === null) { return; }
+      var s = this.skript.schritte[this.offen - 1];
+      var st = this.status[this.offen - 1];
+      var teile = h("div", "teile");
+      teile.appendChild(h("p", "teil-label", "Teilschritte von „" + s.titel + "“"));
+      var reihe = h("div", "teile-reihe");
+      if (st.anzahl === 0) { reihe.appendChild(h("span", "leer", "Noch keine Teilschritte.")); }
+      for (var j = 0; j < st.anzahl; j++) {
+        if (j > 0) { reihe.appendChild(h("span", "pfeil", "→")); }
+        var neuester = st.phase === "aktiv" && j === st.anzahl - 1;
+        var karte = h("div", "teil" + (neuester ? " aktiv" : ""));
+        karte.appendChild(h("span", "ic ic-klein" + (neuester ? " ic-aktiv" : "")));
+        karte.appendChild(h("span", "", s.details[j].text));
+        reihe.appendChild(karte);
       }
+      teile.appendChild(reihe);
+      this.teileBereich.appendChild(teile);
     }
   };
 </script>

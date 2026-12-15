@@ -4,130 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KI-Assistent</title>
+<!-- VORLAGE fuer ein neues Konzept: Datei kopieren, z. B. als konzept3.html,
+     dann nur den <style>-Block und das Objekt window.Darstellung anpassen. -->
 <link rel="stylesheet" href="studie.css">
+<link rel="stylesheet" href="rahmen.css">
 <style>
-  /* ===== Gestaltung NUR fuer dieses Konzept =====
-     Dies ist eine schlichte Platzhalter-Darstellung zum Testen.
-     Fuer ein echtes Konzept wird dieser Block ersetzt. */
-  .kopf {
-    position: sticky; top: 0; z-index: 50;
-    display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
-    padding: 12px 24px; background: #fff; border-bottom: 1px solid #d0d7de;
-  }
-  .anfrage { flex: 1; min-width: 300px; padding: 10px 14px; border-radius: 12px; background: #eef2f6; }
-  .steuerung button { padding: 6px 12px; margin-right: 6px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; cursor: pointer; }
-  .steuerung button:disabled { opacity: 0.4; cursor: default; }
-  .status { color: #57606a; font-size: 14px; }
-  .denkprozess { max-width: 760px; margin: 24px auto; padding: 0 24px; }
-  .schritt { border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
-  .schritt.aktiv { border-color: #0969da; box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.15); }
-  .schritt-kopf { display: flex; justify-content: space-between; font-weight: 600; }
-  .schritt-details { margin: 6px 0 0; padding-left: 20px; color: #424a53; }
-  .schritt-hauptsatz { margin: 6px 0 0; }
-  .schritt-hauptsatz:empty { display: none; }
-  .symbol-punkt { color: #8c959f; }
-  .symbol-passt { color: #1a7f37; }
-  .symbol-raus { color: #cf222e; }
+  /* ===== Gestaltung NUR fuer dieses Konzept ===== */
+  .schritt { border: 1px solid #d0d7de; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+  .schritt.wartet { color: #8c959f; border-style: dashed; }
+  .schritt.aktiv { border-color: #2f6fe4; }
+  .schritt-kopf { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+  .schritt ul { margin: 6px 0 0; padding-left: 20px; font-size: 13.5px; }
 </style>
 </head>
 <body>
+<!-- data-breite = Breite der Chatspalte in Pixeln -->
+<div id="app" data-breite="860"></div>
 
-  <!-- Kopfzeile: Anfrage, Fortschritt, Steuerung (Position ist je Konzept frei) -->
-  <header class="kopf">
-    <div class="anfrage" id="anfrage"></div>
-    <div>
-      <div id="fortschritt" class="status"></div>
-      <div class="steuerung">
-        <button type="button" id="btn-pause" onclick="Studie.pausieren()">Pausieren</button>
-        <button type="button" id="btn-weiter" onclick="Studie.fortsetzen()">Fortsetzen</button>
-        <button type="button" onclick="Studie.neustart()">Neustart</button>
-        <span id="status" class="status"></span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Hier zeichnet das Konzept den Denkprozess hinein -->
-  <main id="denkprozess" class="denkprozess"></main>
-
-  <!-- Hinweise/Fehler (z. B. Seite ohne Tally-Link aufgerufen) -->
-  <div id="hinweis" class="hinweis" hidden></div>
-
-  <!-- Entscheidungsleiste: wird von studie.js gebaut, in allen Konzepten gleich -->
-  <footer id="entscheidung" class="entscheidung"></footer>
-
+<script src="rahmen.js"></script>
 <script>
   // ===== Darstellung dieses Konzepts =====
-  // studie.js ruft diese fuenf Funktionen im richtigen Moment auf.
-  // Ein neues Konzept ersetzt NUR diesen Block (und die Gestaltung oben).
-  window.Darstellung = {
+  // studie.js ruft diese Funktionen im richtigen Moment auf.
+  // Alle Texte kommen aus "skript" (skript.json), nie selbst hineinschreiben.
 
-    // einmal zu Beginn: Skript und Zeichenbereich merken
+  function h(tag, klasse, text) {
+    var e = document.createElement(tag);
+    if (klasse) { e.className = klasse; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
+
+  window.Darstellung = {
+    // einmal nach dem Laden: Skript und Zeichenbereich (#denkprozess) merken
     vorbereiten: function (skript, bereich) {
       this.skript = skript;
       this.bereich = bereich;
+      this.status = skript.schritte.map(function () { return { phase: "wartet", anzahl: 0, status: "" }; });
+      this.zeichnen();
     },
+    // ein Schritt beginnt (schritt.startStatus ist das erste Statusupdate)
+    schrittStart: function (s) { var st = this.status[s.nr - 1]; st.phase = "aktiv"; st.status = s.startStatus || ""; this.zeichnen(); },
+    // neues Statusupdate fuer den laufenden Schritt
+    statusZeigen: function (s, text) { this.status[s.nr - 1].status = text; this.zeichnen(); },
+    // Detailzeile Nr. index ist erschienen (s.details[index].text)
+    detailZeigen: function (s, index) { this.status[s.nr - 1].anzahl = index + 1; this.zeichnen(); },
+    // Schritt abgeschlossen: Hauptsatz (s.hauptsatz) und Symbol (s.symbol) anzeigen
+    schrittEnde: function (s) { this.status[s.nr - 1].phase = "fertig"; this.zeichnen(); },
+    // optional: "laeuft" | "pausiert" | "beendet"
+    zustand: function (z) { this.bereich.classList.toggle("pausiert", z === "pausiert"); },
 
-    // ein Schritt beginnt: Titel anzeigen, Ladeindikator statt Symbol
-    schrittStart: function (schritt) {
-      var box = document.createElement("section");
-      box.className = "schritt aktiv";
-      box.id = "schritt-" + schritt.nr;
-
-      var kopf = document.createElement("div");
-      kopf.className = "schritt-kopf";
-      var titel = document.createElement("span");
-      titel.textContent = schritt.titel;
-      var symbol = document.createElement("span");
-      symbol.className = "schritt-symbol";
-      symbol.textContent = "…";
-      kopf.appendChild(titel);
-      kopf.appendChild(symbol);
-
-      var details = document.createElement("ul");
-      details.className = "schritt-details";
-      var hauptsatz = document.createElement("p");
-      hauptsatz.className = "schritt-hauptsatz";
-
-      box.appendChild(kopf);
-      box.appendChild(details);
-      box.appendChild(hauptsatz);
-      this.bereich.appendChild(box);
-      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    },
-
-    // eine Detailzeile erscheint
-    detailZeigen: function (schritt, index) {
-      var li = document.createElement("li");
-      li.textContent = schritt.details[index].text;
-      document.querySelector("#schritt-" + schritt.nr + " .schritt-details").appendChild(li);
-    },
-
-    // ein Schritt ist abgeschlossen: Hauptsatz und Symbol anzeigen
-    schrittEnde: function (schritt) {
-      var box = document.getElementById("schritt-" + schritt.nr);
-      box.classList.remove("aktiv");
-      box.querySelector(".schritt-hauptsatz").textContent = schritt.hauptsatz;
-      var symbol = box.querySelector(".schritt-symbol");
-      symbol.textContent = this.skript.symbole[schritt.symbol].zeichen;
-      symbol.className = "schritt-symbol symbol-" + schritt.symbol;
-    },
-
-    // Neustart: alles leeren
-    zuruecksetzen: function () {
+    zeichnen: function () {
+      var self = this;
       this.bereich.innerHTML = "";
-    },
-
-    // Zustand hat sich geaendert: "laeuft" | "pausiert" | "beendet"
-    zustand: function (z) {
-      document.getElementById("status").textContent =
-        z === "laeuft" ? "denkt …" : (z === "pausiert" ? "pausiert" : "fertig");
-      document.getElementById("btn-pause").disabled = (z !== "laeuft");
-      document.getElementById("btn-weiter").disabled = (z !== "pausiert");
+      this.skript.schritte.forEach(function (s, i) {
+        var st = self.status[i];
+        var box = h("div", "schritt " + st.phase);
+        var kopf = h("div", "schritt-kopf");
+        kopf.appendChild(st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol])
+          : h("span", "ic " + (st.phase === "aktiv" ? "ic-aktiv" : "ic-wartet"), String(s.nr)));
+        kopf.appendChild(h("span", "", s.titel));
+        box.appendChild(kopf);
+        if (st.phase === "aktiv" && st.status) { box.appendChild(h("div", "status-zeile", st.status)); }
+        if (st.phase === "fertig") { box.appendChild(h("div", "hauptsatz-klein", s.hauptsatz)); }
+        if (st.anzahl > 0) {
+          var ul = h("ul");
+          for (var j = 0; j < st.anzahl; j++) { ul.appendChild(h("li", "", s.details[j].text)); }
+          box.appendChild(ul);
+        }
+        self.bereich.appendChild(box);
+      });
     }
   };
 </script>
-
-<!-- Das gemeinsame Grundgeruest zuletzt laden -->
 <script src="studie.js"></script>
 </body>
 </html>

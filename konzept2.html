@@ -9,8 +9,6 @@
 <link rel="stylesheet" href="rahmen.css">
 <style>
   /* ===== Gestaltung NUR fuer Konzept 2 (Liste mit huepfendem Ball) ===== */
-  .chat { max-width: 820px; }
-  .liste-bereich { padding: 10px 16px 14px; }
   .liste { list-style: none; margin: 0; padding: 0; }
 
   .zeile { position: relative; padding-left: 30px; }
@@ -29,18 +27,18 @@
     font: inherit; text-align: left; color: #1f2328; cursor: pointer;
   }
   .zeile.wartet .zeile-kopf { color: #8c959f; cursor: default; }
-  .zeile.offen > .zeile-kopf { background: #ecebe6; font-weight: 700; }
-  .zeile-text { flex: 1; display: flex; flex-direction: column; }
+  .zeile.offen > .zeile-kopf { background: #ecebe6; }
+  .zeile-text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
   .zeile-titel { font-weight: 600; }
   .zeile.wartet .zeile-titel { font-weight: 400; }
-  .zeile.aktiv .zeile-titel { color: #1f2328; font-weight: 700; }
+  .zeile.aktiv .zeile-titel { font-weight: 700; }
   .chevron { color: #57606a; font-size: 12px; }
 
   /* Markierung links: Haken / huepfender Ball / leerer Kreis */
   .marker { position: absolute; left: 0; top: 8px; width: 20px; display: flex; justify-content: center; }
   .ball {
     width: 12px; height: 12px; border-radius: 50%; background: #2f6fe4; margin-top: 4px;
-    animation: huepfen 0.8s ease-in-out infinite;
+    animation: huepfen 0.7s ease-in-out infinite;
   }
   @keyframes huepfen {
     0%, 100% { transform: translateY(0); }
@@ -65,35 +63,14 @@
 </style>
 </head>
 <body>
-
-<div class="chat">
-  <div class="anfrage-zeile"><div class="anfrage-blase" id="anfrage"></div></div>
-
-  <div class="denk-box">
-    <div class="denk-kopf" id="denk-kopf">
-      <div id="denk-ring"></div>
-      <div class="denk-text">
-        <div class="denk-titel" id="denk-titel"></div>
-        <div class="denk-sub" id="denk-sub"></div>
-      </div>
-      <div class="denk-knoepfe">
-        <button type="button" class="knopf-rund" id="denk-pause"></button>
-        <button type="button" class="knopf-rund knopf-leise" id="denk-neu">↻ Neu starten</button>
-      </div>
-    </div>
-    <div class="liste-bereich" id="denkprozess"></div>
-  </div>
-</div>
-
-<div id="hinweis" class="hinweis" hidden></div>
-<footer id="entscheidung" class="entscheidung"></footer>
+<div id="app" data-breite="860"></div>
 
 <script src="rahmen.js"></script>
 <script>
   // ===== Darstellung Konzept 2: Liste mit huepfendem Ball =====
-  // Hauptschritte untereinander. Der aktive Schritt ist ein huepfender blauer Ball.
-  // Ein Klick auf einen begonnenen oder fertigen Schritt klappt darunter seine
-  // Teilschritte (Detailzeilen) auf. Hoechstens ein Schritt ist geoeffnet.
+  // Hauptschritte untereinander. Der aktive Schritt ist ein huepfender blauer Ball,
+  // darunter das aktuelle Statusupdate. Ein Klick auf einen begonnenen oder fertigen
+  // Schritt klappt seine Teilschritte (Detailzeilen) auf. Hoechstens einer ist offen.
 
   function h(tag, klasse, text) {
     var e = document.createElement(tag);
@@ -108,13 +85,22 @@
     vorbereiten: function (skript, bereich) {
       this.skript = skript;
       this.bereich = bereich;
-      this.zuruecksetzen();
-      Rahmen.init(skript);
+      this.status = skript.schritte.map(function () {
+        return { phase: "wartet", anzahl: 0, status: "" };
+      });
+      this.offen = null;
+      this.zeichnen();
     },
 
     schrittStart: function (schritt) {
-      this.status[schritt.nr - 1].phase = "aktiv";
-      Rahmen.schritt(schritt.nr);
+      var st = this.status[schritt.nr - 1];
+      st.phase = "aktiv";
+      st.status = schritt.startStatus || "";
+      this.zeichnen();
+    },
+
+    statusZeigen: function (schritt, text) {
+      this.status[schritt.nr - 1].status = text;
       this.zeichnen();
     },
 
@@ -128,16 +114,7 @@
       this.zeichnen();
     },
 
-    zuruecksetzen: function () {
-      this.status = this.skript.schritte.map(function () {
-        return { phase: "wartet", anzahl: 0 };
-      });
-      this.offen = null;
-      this.zeichnen();
-    },
-
     zustand: function (z) {
-      Rahmen.zustand(z);
       this.bereich.classList.toggle("pausiert", z === "pausiert");
     },
 
@@ -166,6 +143,7 @@
         kopf.type = "button";
         var text = h("span", "zeile-text");
         text.appendChild(h("span", "zeile-titel", s.titel));
+        if (st.phase === "aktiv" && st.status) { text.appendChild(h("span", "status-zeile", st.status)); }
         if (st.phase === "fertig") { text.appendChild(h("span", "hauptsatz-klein", s.hauptsatz)); }
         kopf.appendChild(text);
 
