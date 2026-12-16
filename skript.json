@@ -24,8 +24,8 @@
     "button": "Weiter",
     "optionen": [
       { "id": "lindenstrasse", "label": "Lindenstraße" },
-      { "id": "ahornweg", "label": "Ahornweg" },
       { "id": "eichenweg", "label": "Eichenweg" },
+      { "id": "ahornweg", "label": "Ahornweg" },
       { "id": "keine", "label": "Keine davon" }
     ],
     "richtig": "ahornweg"
