@@ -40,6 +40,8 @@
   .pf { border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; width: 32px; height: 28px; }
   .punkt { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 6px; background: #c9c9c4; }
   .punkt.da { width: 26px; background: #2f6fe4; }
+  .buehne.zieht .karte { transition: none; }
+  .buehne.rastet .karte { transition: transform .3s ease-out, opacity .3s ease-out; }
   @media (prefers-reduced-motion: reduce) { .karte { transition: none; } }
 </style>
 </head>
@@ -91,6 +93,15 @@
   // Beschriftung der vier Felder im Haus, Reihenfolge wie die Detailzeilen im Skript
   var FELDER = ["Miete", "Größe", "Keller", "Bushaltestelle"];
 
+  // Lage der Karten je Abstand zur vorderen Karte (0, 1, 2, 3); Zwischenwerte werden gemischt
+  var X_PX = [0, 190, 275, 320], Z_PX = [0, 150, 270, 370], DECKKRAFT = [1, 0.8, 0.55, 0.35];
+  var SCHRITT_PX = 160; // so viele Pixel Wischweg entsprechen einer Karte
+  function stufe(werte, m) {
+    if (m >= 3) { return werte[3]; }
+    var i = Math.floor(m), f = m - i;
+    return werte[i] + (werte[i + 1] - werte[i]) * f;
+  }
+
   Object.assign(D, {
     aufbauen: function () {
       var self = this;
@@ -108,20 +119,29 @@
         self.buehne.appendChild(k);
         return k;
       });
-      // Touchpad: seitlich wischen (oder Shift + Mausrad) blaettert eine Karte weiter.
-      // Pro Wischbewegung nur eine Karte; Nachschwingen des Touchpads wird ignoriert.
-      var summe = 0, gesperrt = 0;
+      // Touchpad: seitlich wischen (oder Shift + Mausrad). Das Karussell folgt der Bewegung
+      // fliessend und rastet nach dem Loslassen auf der naechsten Karte ein.
+      this.zug = 0; var timer = null;
       this.buehne.addEventListener("wheel", function (e) {
         var d = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
         if (Math.abs(d) <= Math.abs(e.deltaY) && !e.shiftKey) { return; } // senkrecht: Seite scrollen
         e.preventDefault();
-        var jetzt = Date.now();
-        if (jetzt - gesperrt < 250) { gesperrt = jetzt; return; }
-        summe += d;
-        if (Math.abs(summe) >= 30) {
-          self.waehlen(self.vorn + (summe > 0 ? 1 : -1));
-          summe = 0; gesperrt = jetzt;
-        }
+        var n = self.begonnen().length;
+        if (!n) { return; }
+        if (self.offen !== null) { self.offen = null; self.zeichnen(); }
+        self.buehne.classList.add("zieht");
+        var pos = self.vorn + self.zug + d / SCHRITT_PX;
+        pos = Math.max(0.7, Math.min(n + 0.3, pos));   // am Rand leicht nachgeben
+        self.zug = pos - self.vorn;
+        self.positionieren();
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          var ziel = Math.max(1, Math.min(n, Math.round(self.vorn + self.zug)));
+          self.zug = 0;
+          self.buehne.classList.remove("zieht"); self.buehne.classList.add("rastet");
+          self.waehlen(ziel);
+          setTimeout(function () { self.buehne.classList.remove("rastet"); }, 320);
+        }, 120);
       }, { passive: false });
     },
     waehlen: function (nr) {
@@ -138,17 +158,27 @@
         var k = self.karten[i], st = self.status[i];
         if (st.phase === "wartet") { k.hidden = true; return; }
         k.hidden = false;
-        var o = s.nr - vorn, m = Math.abs(o), v = Math.sign(o), auf = self.offen === s.nr;
-        var x = [0, 190, 275, 320][Math.min(m, 3)] * v, z = [0, 150, 270, 370][Math.min(m, 3)];
-        k.style.transform = "translateX(-50%) translateX(" + x + "px) translateZ(" + (-z) + "px) rotateY(" + (-v * (m ? 42 : 0)) + "deg)";
-        k.style.opacity = m > 3 ? 0 : auf ? 1 : self.offen !== null ? 0.3 : [1, 0.8, 0.55, 0.35][m];
-        k.style.pointerEvents = m > 3 ? "none" : "auto";
-        k.style.zIndex = 20 - m;
-        k.tabIndex = m <= 1 ? 0 : -1;
-        k.className = "karte " + st.phase + (m === 0 ? " vorn" : "") + (auf ? " auf" : "");
+        var auf = self.offen === s.nr;
+        k.className = "karte " + st.phase + (s.nr === vorn ? " vorn" : "") + (auf ? " auf" : "");
         self.fuellen(k, s, st, auf);
       });
+      this.positionieren();
       this.navZeichnen(n, vorn);
+    },
+    // setzt nur die Lage der Karten; Position darf beim Wischen zwischen zwei Karten liegen
+    positionieren: function () {
+      var self = this, pos = this.vorn + (this.zug || 0);
+      this.skript.schritte.forEach(function (s, i) {
+        var k = self.karten[i];
+        if (k.hidden) { return; }
+        var o = s.nr - pos, m = Math.abs(o), v = Math.sign(o), auf = self.offen === s.nr;
+        var x = stufe(X_PX, m) * v, z = stufe(Z_PX, m);
+        k.style.transform = "translateX(-50%) translateX(" + x + "px) translateZ(" + (-z) + "px) rotateY(" + (-v * Math.min(m, 1) * 42) + "deg)";
+        k.style.opacity = m > 3.5 ? 0 : auf ? 1 : self.offen !== null ? 0.3 : stufe(DECKKRAFT, m);
+        k.style.pointerEvents = m > 3 ? "none" : "auto";
+        k.style.zIndex = Math.round(40 - m * 10);
+        k.tabIndex = m <= 1 ? 0 : -1;
+      });
     },
     fuellen: function (k, s, st, auf) {
       var self = this;
