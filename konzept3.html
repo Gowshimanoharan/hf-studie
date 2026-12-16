@@ -21,7 +21,8 @@
   .ort.aktiv { border-color: #2f6fe4; background: #ffffff; box-shadow: 0 2px 0 #b9cdf5; }
   .ort.offen { background: #2f6fe4; border-color: #2f6fe4; color: #ffffff; box-shadow: 0 2px 0 #1d4fb0; }
   .ort:disabled { cursor: default; }
-  .ort .haken { font-size: 14px; }
+  .ort .ic { width: 18px; height: 18px; font-size: 11px; }
+  .ort.offen .ic { box-shadow: 0 0 0 1.5px #ffffff; }
   .ort .pfeil { font-size: 11px; font-weight: 400; }
   .ort .lauf { width: 9px; height: 9px; border-radius: 50%; background: #2f6fe4;
     animation: status-puls 1.2s ease-in-out infinite; }
@@ -33,6 +34,8 @@
   .aufgeklappt .reihe { margin: 0 0 4px; }
   .aufgeklappt .reihe.neu { color: #2f6fe4; }
   mark { background: #dbe7fb; color: inherit; padding: 1px 4px; border-radius: 4px; }
+  .antwort-satz { margin: 0 0 8px; font-weight: 600; }
+  .antwort-rang { margin: 0 0 3px; }
   .antwort { margin: 14px 0 0 42px; padding: 12px 16px; max-width: 520px; font-size: 15px; line-height: 1.55;
     border: 1.5px solid #c9c9c4; border-radius: 12px; background: #ffffff; }
 </style>
@@ -52,6 +55,8 @@
     if (text !== undefined) { e.textContent = text; }
     return e;
   }
+  // gleiche Symbole wie in Konzept 1 und 2: passt = gruener Haken, raus = rotes Kreuz
+  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
   function knopf(klasse, text) { var b = h("button", klasse, text); b.type = "button"; return b; }
 
   // gemeinsamer Zustand aller Schritte; Konzept Lueckentext ergaenzt "zeichnen"
@@ -137,7 +142,7 @@
         var zeile = h("p", "zeile");
         zeile.appendChild(document.createTextNode(self.anfang(s) + " "));
         var b = knopf("ort " + st.phase + (offen ? " offen" : ""));
-        b.appendChild(st.phase === "fertig" ? h("span", "haken", "✓") : h("span", "lauf"));
+        b.appendChild(st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]) : h("span", "lauf"));
         b.appendChild(h("span", "", s.titel));
         if (s.details.length) {
           b.appendChild(h("span", "pfeil", offen ? "˄" : "˅"));
@@ -170,7 +175,14 @@
       var fazit = this.skript.schritte.filter(function (x) { return x.typ === "fazit"; })[0];
       var fertig = fazit && this.status[fazit.nr - 1].phase === "fertig";
       this.antwort.hidden = !fertig;
-      if (fertig) { this.antwort.innerHTML = ""; markiert(this.antwort, fazit.hauptsatz); }
+      if (fertig) {
+        this.antwort.innerHTML = "";
+        this.antwort.appendChild(markiert(h("p", "antwort-satz"), fazit.hauptsatz));
+        // Rangliste gehoert mit ins Fazit
+        this.skript.schritte.filter(function (x) { return x.typ === "abwaegung"; }).forEach(function (r) {
+          r.details.forEach(function (d) { self.antwort.appendChild(markiert(h("div", "antwort-rang"), d.text)); });
+        });
+      }
     }
   });
 })();
