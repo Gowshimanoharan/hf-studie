@@ -126,13 +126,25 @@
       var typ = this.skript.schritte.filter(function (x) { return x.typ === s.typ; });
       var liste = ANFANG[s.typ] || ["Dann will ich"];
       var i = typ.indexOf(s);
-      return liste[Math.min(i, liste.length - 1)];
+      return liste[Math.max(0, Math.min(i, liste.length - 1))];
     },
     zeichnen: function () {
       var self = this;
       this.liste.innerHTML = "";
-      this.begonnen().forEach(function (s) {
-        var st = self.status[s.nr - 1], offen = self.offen === s.nr;
+      // Rangliste und Fazit werden in diesem Konzept als EIN Schritt "Fazit" gezeigt
+      var R = this.skript.schritte.filter(function (x) { return x.typ === "abwaegung"; })[0];
+      var F = this.skript.schritte.filter(function (x) { return x.typ === "fazit"; })[0];
+      this.begonnen().forEach(function (s0) {
+        if (R && F && s0 === F) { return; }
+        var s = s0, st = self.status[s0.nr - 1];
+        if (R && F && s0 === R) {
+          var sr = self.status[R.nr - 1], sf = self.status[F.nr - 1];
+          s = { nr: R.nr, typ: "fazit", titel: F.titel, symbol: F.symbol, details: R.details,
+                kerne: [F.hauptsatz, R.hauptsatz] };
+          st = { phase: sf.phase === "fertig" ? "fertig" : "aktiv", anzahl: sr.anzahl,
+                 status: sf.phase === "aktiv" ? sf.status : sr.status };
+        }
+        var offen = self.offen === s.nr;
         var zeile = h("p", "zeile");
         zeile.appendChild(document.createTextNode(self.anfang(s) + " "));
         var b = knopf("ort " + st.phase + (offen ? " offen" : ""));
@@ -151,7 +163,9 @@
         self.liste.appendChild(zeile);
         if (offen) {
           var box = h("div", "aufgeklappt");
-          if (st.phase === "fertig") { box.appendChild(h("p", "kern", s.hauptsatz)); }
+          if (st.phase === "fertig") {
+            (s.kerne || [s.hauptsatz]).forEach(function (k) { box.appendChild(h("p", "kern", k)); });
+          }
           for (var j = 0; j < st.anzahl; j++) {
             var neu = st.phase === "aktiv" && j === st.anzahl - 1;
             // Mietzeile "Kaltmiete … · Nebenkosten …" wie im Entwurf auf zwei Zeilen
@@ -162,12 +176,7 @@
             }) : [reihe(s, j)];
             reihen.forEach(function (r) { if (neu) { r.classList.add("neu"); } box.appendChild(r); });
           }
-          // Fazit: aufgeklappt steht die Rangliste (Top 3) unter dem Fazitsatz
-          if (s.typ === "fazit") {
-            self.skript.schritte.filter(function (x) { return x.typ === "abwaegung"; }).forEach(function (r) {
-              r.details.forEach(function (d) { box.appendChild(markiert(h("div", "reihe"), d.text)); });
-            });
-          } else if (!st.anzahl && st.phase !== "fertig") { box.appendChild(h("p", "kern", "Noch keine Teilschritte.")); }
+          if (!st.anzahl && st.phase !== "fertig") { box.appendChild(h("p", "kern", "Noch keine Teilschritte.")); }
           self.liste.appendChild(box);
         }
       });

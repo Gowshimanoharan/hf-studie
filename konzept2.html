@@ -108,6 +108,21 @@
         self.buehne.appendChild(k);
         return k;
       });
+      // Touchpad: seitlich wischen (oder Shift + Mausrad) blaettert eine Karte weiter.
+      // Pro Wischbewegung nur eine Karte; Nachschwingen des Touchpads wird ignoriert.
+      var summe = 0, gesperrt = 0;
+      this.buehne.addEventListener("wheel", function (e) {
+        var d = e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX;
+        if (Math.abs(d) <= Math.abs(e.deltaY) && !e.shiftKey) { return; } // senkrecht: Seite scrollen
+        e.preventDefault();
+        var jetzt = Date.now();
+        if (jetzt - gesperrt < 250) { gesperrt = jetzt; return; }
+        summe += d;
+        if (Math.abs(summe) >= 30) {
+          self.waehlen(self.vorn + (summe > 0 ? 1 : -1));
+          summe = 0; gesperrt = jetzt;
+        }
+      }, { passive: false });
     },
     waehlen: function (nr) {
       var n = this.begonnen().length;
