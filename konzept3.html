@@ -33,7 +33,7 @@
   .aufgeklappt .reihe { margin: 0 0 4px; }
   .aufgeklappt .reihe.neu { color: #2f6fe4; }
   mark { background: #dbe7fb; color: inherit; padding: 1px 4px; border-radius: 4px; }
-  .antwort { margin-top: 14px; padding: 12px 16px; max-width: 520px; font-size: 15px; line-height: 1.55;
+  .antwort { margin: 14px 0 0 42px; padding: 12px 16px; max-width: 520px; font-size: 15px; line-height: 1.55;
     border: 1.5px solid #c9c9c4; border-radius: 12px; background: #ffffff; }
 </style>
 </head>
@@ -117,7 +117,10 @@
       this.bereich.appendChild(h("p", "vorgehen-titel", "Mein Vorgehen"));
       this.liste = h("div", "liste");
       this.antwort = h("div", "antwort"); this.antwort.hidden = true;
-      this.bereich.appendChild(this.liste); this.bereich.appendChild(this.antwort);
+      this.bereich.appendChild(this.liste);
+      // Antwortkasten als eigene Karte unter der Denk-Box (wie im Entwurf)
+      var ki = document.getElementById("ki-nachricht");
+      if (ki) { ki.parentNode.insertBefore(this.antwort, ki.nextSibling); } else { this.bereich.appendChild(this.antwort); }
       this.zaehler = {};
     },
     anfang: function (s) {
