@@ -89,7 +89,7 @@
   window.Darstellung = D;
 
   // Beschriftung der vier Felder im Haus, Reihenfolge wie die Detailzeilen im Skript
-  var FELDER = ["Miete", "Größe", "Balkon", "Bushaltestelle"];
+  var FELDER = ["Miete", "Größe", "Keller", "Bushaltestelle"];
 
   Object.assign(D, {
     aufbauen: function () {
@@ -151,7 +151,8 @@
       k.appendChild(kopf); k.appendChild(lage);
       var neu = st.phase === "aktiv" ? st.anzahl - 1 : -1;
       function inhalt(e, j) {
-        if (j < st.anzahl) { e.appendChild(h("div", "", s.details[j].text)); }
+        // Feldname steht schon als Ueberschrift im Feld, daher nicht doppelt zeigen
+        if (j < st.anzahl) { e.appendChild(h("div", "", s.details[j].text.replace(new RegExp("^" + FELDER[j] + ":?\\s*"), ""))); }
         else if (st.phase === "fertig") { e.appendChild(h("div", "", "–")); }
         if (j === neu) { e.classList.add("neu"); }
         return e;

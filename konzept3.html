@@ -66,8 +66,8 @@
   };
   window.Darstellung = D;
 
-  // Wesentliche Angaben (Zahlen mit Einheit, Balkon) wie mit Textmarker hervorheben
-  var WICHTIG = /(\d+\s?(?:€|m²|m)(?![\wäöü])|Balkon: \w+)/g;
+  // Wesentliche Angaben (Zahlen mit Einheit, Keller) wie mit Textmarker hervorheben
+  var WICHTIG = /(\d+\s?(?:€|m²|m)(?![\wäöü])|Keller: \w+)/g;
   function markiert(text) {
     var e = h("span", "detail");
     text.split(WICHTIG).forEach(function (teil, i) {

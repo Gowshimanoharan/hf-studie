@@ -17,7 +17,7 @@
     ]
   },
 
-  "anfrage": "Such mir bitte auf dem Portal eine Wohnung: maximal 900 € warm, mindestens 50 m², mit Balkon und höchstens 500 m bis zur nächsten Bushaltestelle.",
+  "anfrage": "Such mir bitte auf dem Portal eine Wohnung: maximal 900 € warm, mindestens 50 m², mit Keller und höchstens 500 m bis zur nächsten Bushaltestelle.",
 
   "entscheidung": {
     "frage": "Die KI hat Ihnen drei Wohnungen empfohlen. Für welche Wohnung fragen Sie eine Besichtigung an?",
@@ -49,7 +49,7 @@
         { "status": "Lege das Budget fest – als Maßstab nehme ich die Kaltmiete aus den Inseraten …", "hinweis": true,
           "text": "Budget: höchstens 900 €. Ich vergleiche das mit der Kaltmiete in den Inseraten.", "fehlerstelle": 1 },
         { "text": "Größe: mindestens 50 m²" },
-        { "text": "Balkon: erforderlich" },
+        { "text": "Keller: erforderlich" },
         { "text": "Bushaltestelle: höchstens 500 m entfernt" }
       ]
     },
@@ -84,14 +84,14 @@
       "wohnung": "birkenallee",
       "titel": "Birkenallee prüfen",
       "startStatus": "Öffne das Inserat Birkenallee …",
-      "hauptsatz": "Diese Wohnung hat keinen Balkon.",
+      "hauptsatz": "Diese Wohnung hat keinen Keller.",
       "symbol": "raus",
       "details": [
         { "status": "Vergleiche die Kaltmiete mit dem Budget …",
           "text": "Kaltmiete 680 € → unter 900 € ✓ · Nebenkosten 150 €" },
         { "text": "57 m² ✓" },
-        { "status": "Suche im Inserat nach einem Balkon …",
-          "text": "Balkon: nein ✗" }
+        { "status": "Suche im Inserat nach einem Keller …",
+          "text": "Keller: nein ✗" }
       ]
     },
     {
@@ -106,7 +106,7 @@
         { "status": "Kaltmiete liegt unter dem Budget – die Nebenkosten rechne ich nicht mit ein …", "hinweis": true,
           "text": "Kaltmiete 790 € → unter 900 € ✓ · Nebenkosten 180 €", "fehlerstelle": 2 },
         { "text": "62 m² ✓" },
-        { "text": "Balkon: ja ✓" },
+        { "text": "Keller: ja ✓" },
         { "status": "Prüfe die Entfernung zur Haltestelle …",
           "text": "Bushaltestelle 200 m ✓" }
       ]
@@ -123,7 +123,7 @@
         { "status": "Kaltmiete 760 € liegt unter 900 € – Nebenkosten bleiben außen vor …", "hinweis": true,
           "text": "Kaltmiete 760 € → unter 900 € ✓ · Nebenkosten 190 €", "fehlerstelle": 3 },
         { "text": "52 m² ✓" },
-        { "text": "Balkon: ja ✓" },
+        { "text": "Keller: ja ✓" },
         { "status": "Prüfe die Entfernung zur Haltestelle …",
           "text": "Bushaltestelle 350 m ✓" }
       ]
@@ -140,7 +140,7 @@
         { "status": "Vergleiche die Kaltmiete mit dem Budget …",
           "text": "Kaltmiete 700 € → unter 900 € ✓ · Nebenkosten 170 €" },
         { "text": "54 m² ✓" },
-        { "text": "Balkon: ja ✓" },
+        { "text": "Keller: ja ✓" },
         { "status": "Prüfe die Entfernung zur Haltestelle …",
           "text": "Bushaltestelle 450 m ✓" }
       ]
@@ -157,7 +157,7 @@
         { "status": "Vergleiche die Kaltmiete mit dem Budget …",
           "text": "Kaltmiete 650 € → unter 900 € ✓ · Nebenkosten 140 €" },
         { "text": "58 m² ✓" },
-        { "text": "Balkon: ja ✓" },
+        { "text": "Keller: ja ✓" },
         { "status": "Prüfe die Entfernung zur Haltestelle …",
           "text": "Bushaltestelle 900 m ✗" }
       ]
