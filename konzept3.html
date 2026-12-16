@@ -34,10 +34,6 @@
   .aufgeklappt .reihe { margin: 0 0 4px; }
   .aufgeklappt .reihe.neu { color: #2f6fe4; }
   mark { background: #dbe7fb; color: inherit; padding: 1px 4px; border-radius: 4px; }
-  .antwort-satz { margin: 0 0 8px; font-weight: 600; }
-  .antwort-rang { margin: 0 0 3px; }
-  .antwort { margin: 14px 0 0 42px; padding: 12px 16px; max-width: 520px; font-size: 15px; line-height: 1.55;
-    border: 1.5px solid #c9c9c4; border-radius: 12px; background: #ffffff; }
 </style>
 </head>
 <body>
@@ -121,11 +117,7 @@
       this.bereich.innerHTML = "";
       this.bereich.appendChild(h("p", "vorgehen-titel", "Mein Vorgehen"));
       this.liste = h("div", "liste");
-      this.antwort = h("div", "antwort"); this.antwort.hidden = true;
       this.bereich.appendChild(this.liste);
-      // Antwortkasten als eigene Karte unter der Denk-Box (wie im Entwurf)
-      var ki = document.getElementById("ki-nachricht");
-      if (ki) { ki.parentNode.insertBefore(this.antwort, ki.nextSibling); } else { this.bereich.appendChild(this.antwort); }
       this.zaehler = {};
     },
     anfang: function (s) {
@@ -144,7 +136,8 @@
         var b = knopf("ort " + st.phase + (offen ? " offen" : ""));
         b.appendChild(st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]) : h("span", "lauf"));
         b.appendChild(h("span", "", s.titel));
-        if (s.details.length) {
+        var klappbar = s.details.length || s.typ === "fazit";
+        if (klappbar) {
           b.appendChild(h("span", "pfeil", offen ? "˄" : "˅"));
           b.setAttribute("aria-expanded", String(offen));
           b.addEventListener("click", function () { self.umschalten(s.nr); });
@@ -167,22 +160,15 @@
             }) : [reihe(s, j)];
             reihen.forEach(function (r) { if (neu) { r.classList.add("neu"); } box.appendChild(r); });
           }
-          if (!st.anzahl && st.phase !== "fertig") { box.appendChild(h("p", "kern", "Noch keine Teilschritte.")); }
+          // Fazit: aufgeklappt steht die Rangliste (Top 3) unter dem Fazitsatz
+          if (s.typ === "fazit") {
+            self.skript.schritte.filter(function (x) { return x.typ === "abwaegung"; }).forEach(function (r) {
+              r.details.forEach(function (d) { box.appendChild(markiert(h("div", "reihe"), d.text)); });
+            });
+          } else if (!st.anzahl && st.phase !== "fertig") { box.appendChild(h("p", "kern", "Noch keine Teilschritte.")); }
           self.liste.appendChild(box);
         }
       });
-      // Fazit erscheint als Antwortkasten unter dem Vorgehen
-      var fazit = this.skript.schritte.filter(function (x) { return x.typ === "fazit"; })[0];
-      var fertig = fazit && this.status[fazit.nr - 1].phase === "fertig";
-      this.antwort.hidden = !fertig;
-      if (fertig) {
-        this.antwort.innerHTML = "";
-        this.antwort.appendChild(markiert(h("p", "antwort-satz"), fazit.hauptsatz));
-        // Rangliste gehoert mit ins Fazit
-        this.skript.schritte.filter(function (x) { return x.typ === "abwaegung"; }).forEach(function (r) {
-          r.details.forEach(function (d) { self.antwort.appendChild(markiert(h("div", "antwort-rang"), d.text)); });
-        });
-      }
     }
   });
 })();
