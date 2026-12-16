@@ -12,8 +12,8 @@
     text-transform: uppercase; color: #57606a; }
   .zeile { margin: 0 0 10px; line-height: 1.9; font-size: 15px; }
   .ort {
-    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; margin: 0 1px;
-    font: inherit; font-weight: 700; color: #1f2328; cursor: pointer; vertical-align: baseline;
+    display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; margin: 0 1px;
+    font: inherit; font-weight: 700; color: #1f2328; cursor: pointer; vertical-align: middle;
     border: 1.5px solid #8f8f8a; border-radius: 8px; background: #f6f6f3;
     box-shadow: 0 2px 0 #c9c9c4;
   }
@@ -23,7 +23,9 @@
   .ort:disabled { cursor: default; }
   .ort .ic { width: 18px; height: 18px; font-size: 11px; }
   .ort.offen .ic { box-shadow: 0 0 0 1.5px #ffffff; }
-  .ort .pfeil { font-size: 11px; font-weight: 400; }
+  .ort .titel-block { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
+  .ort .mehr { font-size: 12px; font-weight: 400; color: #2f6fe4; }
+  .ort.offen .mehr { color: #ffffff; }
   .ort .lauf { width: 9px; height: 9px; border-radius: 50%; background: #2f6fe4;
     animation: status-puls 1.2s ease-in-out infinite; }
   .pausiert .ort .lauf { animation-play-state: paused; }
@@ -135,10 +137,10 @@
         zeile.appendChild(document.createTextNode(self.anfang(s) + " "));
         var b = knopf("ort " + st.phase + (offen ? " offen" : ""));
         b.appendChild(st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]) : h("span", "lauf"));
-        b.appendChild(h("span", "", s.titel));
+        var tb = h("span", "titel-block"); tb.appendChild(h("span", "", s.titel)); b.appendChild(tb);
         var klappbar = s.details.length || s.typ === "fazit";
         if (klappbar) {
-          b.appendChild(h("span", "pfeil", offen ? "˄" : "˅"));
+          tb.appendChild(h("span", "mehr", offen ? "Details schließen" : "Details ansehen"));
           b.setAttribute("aria-expanded", String(offen));
           b.addEventListener("click", function () { self.umschalten(s.nr); });
         } else { b.disabled = true; }

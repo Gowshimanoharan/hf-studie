@@ -21,7 +21,7 @@
   .knoten.offen { box-shadow: 0 0 0 3px #1f2328; }
   .knoten:disabled { cursor: default; }
   .knoten-titel { font-weight: 600; }
-  .chevron { margin-top: auto; font-size: 12px; color: #57606a; }
+  .chevron { margin-top: auto; font-size: 12.5px; color: #2f6fe4; }
   .teile { margin-top: 8px; padding: 12px 12px 4px; border-radius: 10px; background: #ecebe6; }
   .teil { flex: none; width: 190px; padding: 8px 10px; font-size: 13px;
     border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; }
@@ -92,7 +92,7 @@
         if (st.phase === "aktiv" && st.status) { k.appendChild(h("span", "status-zeile", st.status)); }
         if (st.phase === "fertig") { k.appendChild(h("span", "hauptsatz-klein", s.hauptsatz)); }
         if (s.details.length) {
-          k.appendChild(h("span", "chevron", self.offen === s.nr ? "˄" : "˅"));
+          k.appendChild(h("span", "chevron", self.offen === s.nr ? "Details schließen" : "Details ansehen"));
           k.addEventListener("click", function () { self.umschalten(s.nr); });
         } else { k.disabled = true; }
         fluss.appendChild(k);
