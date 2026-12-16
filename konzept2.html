@@ -84,7 +84,7 @@
       var st = this.status;
       return this.skript.schritte.filter(function (s, i) { return st[i].phase !== "wartet"; });
     },
-    umschalten: function (nr) { Studie.klick(); this.offen = this.offen === nr ? null : nr; this.zeichnen(); }
+    umschalten: function (nr) { this.offen = this.offen === nr ? null : nr; this.zeichnen(); }
   };
   window.Darstellung = D;
 

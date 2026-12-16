@@ -49,9 +49,8 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `choice` | gewählte Wohnung (`lindenstrasse`, `ahornweg`, `eichenweg`, `keine`) |
 | `t` | Sekunden vom Abschicken der Anfrage bis „Weiter“ |
 | `pausen` | Anzahl Klicks auf „Pausieren“ |
-| `klicks` | Anzahl Klicks auf Schritte im Denkprozess (Auf- und Zuklappen) |
 
-Ein Konzept meldet Klicks auf Schritte mit `Studie.klick()`.
+Die Klickzählung ist vorerst ausgebaut. Das Hidden Field `klicks` in Formular 2 bleibt dadurch leer.
 
 ## Gruppengrößen nachsteuern
 
