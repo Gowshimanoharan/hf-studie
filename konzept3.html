@@ -4,21 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KI-Assistent</title>
-<!-- Designkonzept 3: Lueckentext -->
+<!-- Designkonzept 3: Lueckentext ("Mein Vorgehen" als Saetze mit aufklappbaren Schritten) -->
 <link rel="stylesheet" href="studie.css">
 <link rel="stylesheet" href="rahmen.css">
 <style>
-  .text { line-height: 2.3; }
+  .vorgehen-titel { margin: 2px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: #57606a; }
+  .zeile { margin: 0 0 10px; line-height: 1.9; font-size: 15px; }
   .ort {
-    font: inherit; font-weight: 600; padding: 2px 10px; margin-right: 6px; cursor: pointer;
-    border: 1px solid #8f8f8a; border-radius: 8px; background: #f1f1ee; color: #1f2328;
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; margin: 0 1px;
+    font: inherit; font-weight: 700; color: #1f2328; cursor: pointer; vertical-align: baseline;
+    border: 1.5px solid #8f8f8a; border-radius: 8px; background: #f6f6f3;
+    box-shadow: 0 2px 0 #c9c9c4;
   }
-  .ort.offen { border-color: #1f2328; box-shadow: 0 0 0 2px #1f2328; }
+  .ort:hover { background: #ffffff; }
+  .ort.aktiv { border-color: #2f6fe4; background: #ffffff; box-shadow: 0 2px 0 #b9cdf5; }
+  .ort.offen { background: #2f6fe4; border-color: #2f6fe4; color: #ffffff; box-shadow: 0 2px 0 #1d4fb0; }
   .ort:disabled { cursor: default; }
-  .satz { margin-right: 8px; }
-  .satz .ic { margin-right: 4px; vertical-align: -4px; }
-  .detail { margin-right: 8px; }
-  mark { background: #cfe0fc; color: inherit; padding: 1px 3px; border-radius: 3px; }
+  .ort .haken { font-size: 14px; }
+  .ort .pfeil { font-size: 11px; font-weight: 400; }
+  .ort .lauf { width: 9px; height: 9px; border-radius: 50%; background: #2f6fe4;
+    animation: status-puls 1.2s ease-in-out infinite; }
+  .pausiert .ort .lauf { animation-play-state: paused; }
+  .zeile .status-zeile { display: block; margin: 2px 0 0 2px; line-height: 1.5; }
+  .aufgeklappt { margin: 4px 0 14px 10px; padding: 2px 0 2px 16px; border-left: 3px solid #c9c9c4;
+    font-size: 15px; line-height: 1.6; }
+  .aufgeklappt .kern { color: #57606a; margin: 0 0 6px; }
+  .aufgeklappt .reihe { margin: 0 0 4px; }
+  .aufgeklappt .reihe.neu { color: #2f6fe4; }
+  mark { background: #dbe7fb; color: inherit; padding: 1px 4px; border-radius: 4px; }
+  .antwort { margin-top: 14px; padding: 12px 16px; max-width: 520px; font-size: 15px; line-height: 1.55;
+    border: 1.5px solid #c9c9c4; border-radius: 12px; background: #ffffff; }
 </style>
 </head>
 <body>
@@ -36,11 +52,7 @@
     if (text !== undefined) { e.textContent = text; }
     return e;
   }
-  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
   function knopf(klasse, text) { var b = h("button", klasse, text); b.type = "button"; return b; }
-  function symbol(s, st) {
-    return st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]) : h("span", "ic ic-aktiv", String(s.nr));
-  }
 
   // gemeinsamer Zustand aller Schritte; Konzept Lueckentext ergaenzt "zeichnen"
   var D = {
@@ -66,47 +78,96 @@
   };
   window.Darstellung = D;
 
-  // Wesentliche Angaben (Zahlen mit Einheit, Keller) wie mit Textmarker hervorheben
-  var WICHTIG = /(\d+\s?(?:€|m²|m)(?![\wäöü])|Keller: \w+)/g;
-  function markiert(text) {
-    var e = h("span", "detail");
+  // Satzanfaenge vor dem Schritt-Knopf (nur Gestaltung, Inhalt kommt aus skript.json)
+  var ANFANG = {
+    denkschritt: ["Zuerst will ich die", "Dann will ich das"],
+    pruefung: ["Jetzt will ich", "Als Nächstes will ich", "Danach will ich", "Nun will ich",
+               "Anschließend will ich", "Zuletzt will ich"],
+    abwaegung: ["Jetzt will ich die"],
+    fazit: ["Am Ende steht das"]
+  };
+  // Beschriftung der Detailzeilen bei Wohnungspruefungen, Reihenfolge wie im Skript
+  var FELDER = ["Miete", "Größe", "Keller", "Haltestelle"];
+
+  // Zahlen mit Einheit und Ja/Nein-Angaben wie mit Textmarker hervorheben
+  var WICHTIG = /(\d+\s?(?:€|m²|m)(?![\wäöü])|\b(?:ja|nein)\b)/g;
+  function markiert(ziel, text) {
     text.split(WICHTIG).forEach(function (teil, i) {
-      e.appendChild(i % 2 ? h("mark", "", teil) : document.createTextNode(teil));
+      ziel.appendChild(i % 2 ? h("mark", "", teil) : document.createTextNode(teil));
     });
-    return e;
+    return ziel;
+  }
+  // eine Detailzeile: fettes Label, dann der Wert
+  function reihe(s, j) {
+    var text = s.details[j].text, label = "", r = h("div", "reihe");
+    if (s.typ === "pruefung" && FELDER[j]) {
+      label = FELDER[j];
+      text = text.replace(new RegExp("^(Bus)?" + FELDER[j] + ":?\\s*", "i"), "");
+    } else {
+      var m = text.match(/^([^:.\d]{2,25}):\s*(.*)$/);
+      if (m) { label = m[1]; text = m[2]; }
+    }
+    if (label) { r.appendChild(h("strong", "", label + ": ")); }
+    return markiert(r, text);
   }
 
   Object.assign(D, {
     aufbauen: function () {
       this.bereich.innerHTML = "";
-      this.text = h("div", "text");
-      this.bereich.appendChild(this.text);
+      this.bereich.appendChild(h("p", "vorgehen-titel", "Mein Vorgehen"));
+      this.liste = h("div", "liste");
+      this.antwort = h("div", "antwort"); this.antwort.hidden = true;
+      this.bereich.appendChild(this.liste); this.bereich.appendChild(this.antwort);
+      this.zaehler = {};
+    },
+    anfang: function (s) {
+      var typ = this.skript.schritte.filter(function (x) { return x.typ === s.typ; });
+      var liste = ANFANG[s.typ] || ["Dann will ich"];
+      var i = typ.indexOf(s);
+      return liste[Math.min(i, liste.length - 1)];
     },
     zeichnen: function () {
       var self = this;
-      this.text.innerHTML = "";
+      this.liste.innerHTML = "";
       this.begonnen().forEach(function (s) {
         var st = self.status[s.nr - 1], offen = self.offen === s.nr;
-        var b = knopf("ort" + (offen ? " offen" : ""), s.titel + (s.details.length ? (offen ? " ˄" : " ˅") : ""));
+        var zeile = h("p", "zeile");
+        zeile.appendChild(document.createTextNode(self.anfang(s) + " "));
+        var b = knopf("ort " + st.phase + (offen ? " offen" : ""));
+        b.appendChild(st.phase === "fertig" ? h("span", "haken", "✓") : h("span", "lauf"));
+        b.appendChild(h("span", "", s.titel));
         if (s.details.length) {
+          b.appendChild(h("span", "pfeil", offen ? "˄" : "˅"));
           b.setAttribute("aria-expanded", String(offen));
           b.addEventListener("click", function () { self.umschalten(s.nr); });
         } else { b.disabled = true; }
-        self.text.appendChild(b);
-        // geoeffnet: Details stehen anstelle des Hinweises hinter dem Haupttext
-        var satz = h("span", "satz");
-        if (st.phase === "fertig") {
-          satz.appendChild(symbol(s, st)); satz.appendChild(document.createTextNode(s.hauptsatz));
-          self.text.appendChild(satz);
-        }
+        zeile.appendChild(b);
+        zeile.appendChild(document.createTextNode("."));
+        // Statusupdate nur, solange der Schritt laeuft
+        if (st.phase === "aktiv" && st.status) { zeile.appendChild(h("span", "status-zeile", st.status)); }
+        self.liste.appendChild(zeile);
         if (offen) {
-          for (var j = 0; j < st.anzahl; j++) { self.text.appendChild(markiert(s.details[j].text)); }
-        } else if (st.phase === "aktiv" && st.status) {
-          // Hinweis, verschwindet, sobald der naechste Schritt beginnt
-          var m = h("mark", "status-zeile", st.status); satz.appendChild(m); self.text.appendChild(satz);
+          var box = h("div", "aufgeklappt");
+          if (st.phase === "fertig") { box.appendChild(h("p", "kern", s.hauptsatz)); }
+          for (var j = 0; j < st.anzahl; j++) {
+            var neu = st.phase === "aktiv" && j === st.anzahl - 1;
+            // Mietzeile "Kaltmiete … · Nebenkosten …" wie im Entwurf auf zwei Zeilen
+            var teile = s.typ === "pruefung" && j === 0 ? s.details[j].text.split(" · ") : null;
+            var reihen = teile && teile.length > 1 ? teile.map(function (t) {
+              var m = t.match(/^(\S+)\s+(.*)$/), r = h("div", "reihe");
+              r.appendChild(h("strong", "", m[1] + ": ")); return markiert(r, m[2]);
+            }) : [reihe(s, j)];
+            reihen.forEach(function (r) { if (neu) { r.classList.add("neu"); } box.appendChild(r); });
+          }
+          if (!st.anzahl && st.phase !== "fertig") { box.appendChild(h("p", "kern", "Noch keine Teilschritte.")); }
+          self.liste.appendChild(box);
         }
-        self.text.appendChild(document.createTextNode(" "));
       });
+      // Fazit erscheint als Antwortkasten unter dem Vorgehen
+      var fazit = this.skript.schritte.filter(function (x) { return x.typ === "fazit"; })[0];
+      var fertig = fazit && this.status[fazit.nr - 1].phase === "fertig";
+      this.antwort.hidden = !fertig;
+      if (fertig) { this.antwort.innerHTML = ""; markiert(this.antwort, fazit.hauptsatz); }
     }
   });
 })();
