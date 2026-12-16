@@ -2,7 +2,7 @@
 
 Webseiten für die Hauptstudie. Ablauf für Probanden:
 
-Tally-Formular 1 → `start.html` (lost das Konzept aus) → `konzept1.html` oder `konzept2.html` → Tally-Formular 2
+Tally-Formular 1 → `start.html` (lost das Konzept aus) → `konzept1.html`, `konzept2.html` oder `konzept3.html` → Tally-Formular 2
 
 Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab → Denkprozess läuft (ca. 45 s, pausierbar) → danach erscheint die Auswahl der drei empfohlenen Wohnungen → „Weiter“ leitet zu Formular 2.
 
@@ -16,13 +16,14 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `rahmen.js`, `rahmen.css` | Chat-Oberfläche wie bei einem LLM: Seitenleiste, Nachrichten, Eingabefeld, Kopf der Denk-Box mit Fortschrittsring und Pause-Knopf | nur wenn sich der gemeinsame Rahmen ändert |
 | `start.html` | Lost das Konzept aus (Gewichte aus `zuteilung.json`) und leitet weiter | normalerweise niemand |
 | `zuteilung.json` | Welche Konzepte verlost werden und wie wahrscheinlich (zum Nachsteuern der Gruppengrößen) | bei ungleichen Gruppen während der Erhebung |
-| `konzept1.html` | Designkonzept 1: Flussdiagramm (zoom- und verschiebbar) | Konzept-Team 1 |
-| `konzept2.html` | Designkonzept 2: Liste mit hüpfendem Ball | Konzept-Team 2 |
+| `konzept1.html` | Designkonzept 1: Flussdiagramm (seitlich scrollbar) | Konzept-Team 1 |
+| `konzept2.html` | Designkonzept 2: Karussell | Konzept-Team 2 |
+| `konzept3.html` | Designkonzept 3: Lückentext | Konzept-Team 3 |
 | `konzept-vorlage.html` | Minimale Vorlage für ein neues Konzept | – |
 
 ## Ein neues Konzept einbauen
 
-1. `konzept-vorlage.html` kopieren, z. B. als `konzept3.html`.
+1. `konzept-vorlage.html` kopieren, z. B. als `konzept4.html`.
 2. Im `<style>`-Block die Gestaltung anpassen. Breite der Chatspalte: `data-breite` im `<div id="app">`.
 3. Im Objekt `window.Darstellung` festlegen, wie die Schritte aussehen. `studie.js` ruft diese Funktionen auf:
 
@@ -35,7 +36,7 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `schrittEnde(schritt)` | Schritt abgeschlossen | Hauptsatz (`schritt.hauptsatz`) und Symbol (`schritt.symbol`) zeigen |
 | `zustand(z)` (optional) | Zustand ändert sich | `"laeuft"`, `"pausiert"`, `"beendet"` |
 
-4. In `zuteilung.json` das Konzept unter `konzepte` und `gewichte` ergänzen: `"3": "konzept3.html"` und `"3": 1`.
+4. In `zuteilung.json` das Konzept unter `konzepte` und `gewichte` ergänzen: `"4": "konzept4.html"` und `"4": 1`.
 
 **Regeln:** Texte nie direkt ins Konzept schreiben, immer aus `skript` lesen. Zeit nie selbst steuern, das macht `studie.js`. Kopf, Eingabefeld und Entscheidung kommen automatisch aus `rahmen.js` und `studie.js`.
 

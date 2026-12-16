@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Assistent</title>
+<!-- Designkonzept 3: Lueckentext -->
+<link rel="stylesheet" href="studie.css">
+<link rel="stylesheet" href="rahmen.css">
+<style>
+  .text { line-height: 2.3; }
+  .ort {
+    font: inherit; font-weight: 600; padding: 2px 10px; margin-right: 6px; cursor: pointer;
+    border: 1px solid #8f8f8a; border-radius: 8px; background: #f1f1ee; color: #1f2328;
+  }
+  .ort.offen { border-color: #1f2328; box-shadow: 0 0 0 2px #1f2328; }
+  .ort:disabled { cursor: default; }
+  .satz { margin-right: 8px; }
+  .satz .ic { margin-right: 4px; vertical-align: -4px; }
+  .detail { margin-right: 8px; }
+  mark { background: #cfe0fc; color: inherit; padding: 1px 3px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="app" data-breite="860"></div>
+
+<script src="rahmen.js"></script>
+<script>
+(function () {
+  "use strict";
+  // Alle Texte des Denkprozesses kommen aus skript.json. studie.js steuert die Zeit.
+  // Noch nicht begonnene Schritte werden nicht angezeigt. Details nur nach Klick.
+  function h(tag, klasse, text) {
+    var e = document.createElement(tag);
+    if (klasse) { e.className = klasse; }
+    if (text !== undefined) { e.textContent = text; }
+    return e;
+  }
+  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
+  function knopf(klasse, text) { var b = h("button", klasse, text); b.type = "button"; return b; }
+  function symbol(s, st) {
+    return st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]) : h("span", "ic ic-aktiv", String(s.nr));
+  }
+
+  // gemeinsamer Zustand aller Schritte; Konzept Lueckentext ergaenzt "zeichnen"
+  var D = {
+    vorbereiten: function (skript, bereich) {
+      this.skript = skript; this.bereich = bereich; this.offen = null;
+      this.status = skript.schritte.map(function () { return { phase: "wartet", anzahl: 0, status: "" }; });
+      this.aufbauen(); this.zeichnen();
+    },
+    schrittStart: function (s) {
+      var st = this.status[s.nr - 1]; st.phase = "aktiv"; st.status = s.startStatus || "";
+      this.neuerSchritt = true; this.zeichnen(); this.neuerSchritt = false;
+    },
+    statusZeigen: function (s, text) { this.status[s.nr - 1].status = text; this.zeichnen(); },
+    detailZeigen: function (s, i) { this.status[s.nr - 1].anzahl = i + 1; this.zeichnen(); },
+    schrittEnde: function (s) { this.status[s.nr - 1].phase = "fertig"; this.zeichnen(); },
+    zustand: function (z) { this.bereich.classList.toggle("pausiert", z === "pausiert"); },
+    // nur begonnene Schritte
+    begonnen: function () {
+      var st = this.status;
+      return this.skript.schritte.filter(function (s, i) { return st[i].phase !== "wartet"; });
+    },
+    umschalten: function (nr) { Studie.klick(); this.offen = this.offen === nr ? null : nr; this.zeichnen(); }
+  };
+  window.Darstellung = D;
+
+  // Wesentliche Angaben (Zahlen mit Einheit, Balkon) wie mit Textmarker hervorheben
+  var WICHTIG = /(\d+\s?(?:€|m²|m)(?![\wäöü])|Balkon: \w+)/g;
+  function markiert(text) {
+    var e = h("span", "detail");
+    text.split(WICHTIG).forEach(function (teil, i) {
+      e.appendChild(i % 2 ? h("mark", "", teil) : document.createTextNode(teil));
+    });
+    return e;
+  }
+
+  Object.assign(D, {
+    aufbauen: function () {
+      this.bereich.innerHTML = "";
+      this.text = h("div", "text");
+      this.bereich.appendChild(this.text);
+    },
+    zeichnen: function () {
+      var self = this;
+      this.text.innerHTML = "";
+      this.begonnen().forEach(function (s) {
+        var st = self.status[s.nr - 1], offen = self.offen === s.nr;
+        var b = knopf("ort" + (offen ? " offen" : ""), s.titel + (s.details.length ? (offen ? " ˄" : " ˅") : ""));
+        if (s.details.length) {
+          b.setAttribute("aria-expanded", String(offen));
+          b.addEventListener("click", function () { self.umschalten(s.nr); });
+        } else { b.disabled = true; }
+        self.text.appendChild(b);
+        // geoeffnet: Details stehen anstelle des Hinweises hinter dem Haupttext
+        var satz = h("span", "satz");
+        if (st.phase === "fertig") {
+          satz.appendChild(symbol(s, st)); satz.appendChild(document.createTextNode(s.hauptsatz));
+          self.text.appendChild(satz);
+        }
+        if (offen) {
+          for (var j = 0; j < st.anzahl; j++) { self.text.appendChild(markiert(s.details[j].text)); }
+        } else if (st.phase === "aktiv" && st.status) {
+          // Hinweis, verschwindet, sobald der naechste Schritt beginnt
+          var m = h("mark", "status-zeile", st.status); satz.appendChild(m); self.text.appendChild(satz);
+        }
+        self.text.appendChild(document.createTextNode(" "));
+      });
+    }
+  });
+})();
+</script>
+<script src="studie.js"></script>
+</body>
+</html>

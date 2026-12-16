@@ -4,62 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KI-Assistent</title>
-<!-- Designkonzept 2: Liste mit huepfendem Ball -->
+<!-- Designkonzept 2: Karussell -->
 <link rel="stylesheet" href="studie.css">
 <link rel="stylesheet" href="rahmen.css">
 <style>
-  /* ===== Gestaltung NUR fuer Konzept 2 (Liste mit huepfendem Ball) ===== */
-  .liste { list-style: none; margin: 0; padding: 0; }
-
-  .zeile { position: relative; padding-left: 30px; }
-  /* senkrechte Verbindungslinie zwischen den Punkten */
-  .zeile::before {
-    content: ""; position: absolute; left: 9px; top: 26px; bottom: -6px;
-    border-left: 2px solid #1f2328;
+  .buehne { position: relative; height: 310px; perspective: 1100px; overflow: hidden; }
+  .karte {
+    position: absolute; left: 50%; top: 10px; width: 270px; height: 286px; padding: 14px;
+    border: 1px solid #c9c9c4; border-radius: 16px; background: #ffffff; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer;
+    transition: transform .7s, opacity .5s;
   }
-  .zeile.wartet::before, .zeile.aktiv::before { border-left: 2px dotted #9aa1a9; }
-  .zeile:last-child::before { display: none; }
-
-  .zeile-kopf {
-    display: flex; align-items: flex-start; gap: 10px;
-    width: 100%; padding: 6px 8px; margin: 2px 0;
-    border: none; border-radius: 8px; background: none;
-    font: inherit; text-align: left; color: #1f2328; cursor: pointer;
-  }
-  .zeile.wartet .zeile-kopf { color: #8c959f; cursor: default; }
-  .zeile.offen > .zeile-kopf { background: #ecebe6; }
-  .zeile-text { flex: 1; display: flex; flex-direction: column; gap: 1px; }
-  .zeile-titel { font-weight: 600; }
-  .zeile.wartet .zeile-titel { font-weight: 400; }
-  .zeile.aktiv .zeile-titel { font-weight: 700; }
-  .chevron { color: #57606a; font-size: 12px; }
-
-  /* Markierung links: Haken / huepfender Ball / leerer Kreis */
-  .marker { position: absolute; left: 0; top: 8px; width: 20px; display: flex; justify-content: center; }
-  .ball {
-    width: 12px; height: 12px; border-radius: 50%; background: #2f6fe4; margin-top: 4px;
-    animation: huepfen 0.7s ease-in-out infinite;
-  }
-  @keyframes huepfen {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
-  .pausiert .ball { animation-play-state: paused; }
-
-  /* geoeffnete Teilschritte */
-  .teile-liste {
-    margin: 4px 0 10px 8px;
-    padding: 10px 12px;
-    background: #ffffff;
-    border: 1px solid #d0d7de;
-    border-left: 3px solid #2f6fe4;
-    border-radius: 6px;
-  }
-  .teile-liste ul { list-style: none; margin: 0; padding: 0; }
-  .teil { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; font-size: 13.5px; }
-  .teil .ic-klein { margin-top: 7px; }
-  .teil .ball { margin-top: 3px; width: 10px; height: 10px; flex: none; }
-  .leer { font-size: 13px; color: #57606a; }
+  .karte.vorn { border: 2px solid #8f8f8a; }
+  .karte.vorn.aktiv { border-color: #2f6fe4; }
+  .karte.auf { width: min(480px, 96%); height: 470px; cursor: default; border-color: #2f6fe4; }
+  .buehne.gross { height: 490px; }
+  .karte-titel { font-size: 16px; font-weight: 600; }
+  .mehr { margin-top: auto; font-size: 12.5px; color: #2f6fe4; }
+  .kopfzeile { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .zu { border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; cursor: pointer; font: inherit; }
+  .haus { width: 100%; display: grid; grid-template-columns: 2fr 1fr; gap: 6px 10px; align-items: end; }
+  .dach { grid-column: 1; width: 100%; height: 44px; }
+  .feld { grid-column: 1; min-height: 66px; padding: 6px; border: 1.5px solid #1f2328; font-size: 13px; }
+  .halt { grid-column: 2; grid-row: 2 / 5; align-self: end; display: flex; flex-direction: column; align-items: center; }
+  .schild { width: 38px; height: 38px; border-radius: 50%; border: 2.5px solid #1f2328; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; }
+  .mast { width: 3px; height: 46px; background: #1f2328; }
+  .tafel { width: 100%; min-height: 80px; padding: 6px; border: 1.5px solid #1f2328; font-size: 13px; }
+  .feld.neu, .tafel.neu { border-color: #2f6fe4; background: #dfe9fb; }
+  .zeilen { width: 100%; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+  .zeilen div { padding: 6px 10px; border: 1px solid #d0d7de; border-radius: 8px; }
+  .zeilen div.neu { border-color: #2f6fe4; background: #dfe9fb; }
+  .nav { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 8px; }
+  .nav button { cursor: pointer; }
+  .pf { border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; width: 32px; height: 28px; }
+  .punkt { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 6px; background: #c9c9c4; }
+  .punkt.da { width: 26px; background: #2f6fe4; }
+  @media (prefers-reduced-motion: reduce) { .karte { transition: none; } }
 </style>
 </head>
 <body>
@@ -67,118 +48,151 @@
 
 <script src="rahmen.js"></script>
 <script>
-  // ===== Darstellung Konzept 2: Liste mit huepfendem Ball =====
-  // Hauptschritte untereinander. Der aktive Schritt ist ein huepfender blauer Ball,
-  // darunter das aktuelle Statusupdate. Ein Klick auf einen begonnenen oder fertigen
-  // Schritt klappt seine Teilschritte (Detailzeilen) auf. Hoechstens einer ist offen.
-
+(function () {
+  "use strict";
+  // Alle Texte des Denkprozesses kommen aus skript.json. studie.js steuert die Zeit.
+  // Noch nicht begonnene Schritte werden nicht angezeigt. Details nur nach Klick.
   function h(tag, klasse, text) {
     var e = document.createElement(tag);
     if (klasse) { e.className = klasse; }
     if (text !== undefined) { e.textContent = text; }
     return e;
   }
-
   var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
+  function knopf(klasse, text) { var b = h("button", klasse, text); b.type = "button"; return b; }
+  function symbol(s, st) {
+    return st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]) : h("span", "ic ic-aktiv", String(s.nr));
+  }
 
-  window.Darstellung = {
+  // gemeinsamer Zustand aller Schritte; Konzept Karussell ergaenzt "zeichnen"
+  var D = {
     vorbereiten: function (skript, bereich) {
-      this.skript = skript;
-      this.bereich = bereich;
-      this.status = skript.schritte.map(function () {
-        return { phase: "wartet", anzahl: 0, status: "" };
-      });
-      this.offen = null;
-      this.zeichnen();
+      this.skript = skript; this.bereich = bereich; this.offen = null;
+      this.status = skript.schritte.map(function () { return { phase: "wartet", anzahl: 0, status: "" }; });
+      this.aufbauen(); this.zeichnen();
     },
-
-    schrittStart: function (schritt) {
-      var st = this.status[schritt.nr - 1];
-      st.phase = "aktiv";
-      st.status = schritt.startStatus || "";
-      this.zeichnen();
+    schrittStart: function (s) {
+      var st = this.status[s.nr - 1]; st.phase = "aktiv"; st.status = s.startStatus || "";
+      this.neuerSchritt = true; this.zeichnen(); this.neuerSchritt = false;
     },
-
-    statusZeigen: function (schritt, text) {
-      this.status[schritt.nr - 1].status = text;
-      this.zeichnen();
+    statusZeigen: function (s, text) { this.status[s.nr - 1].status = text; this.zeichnen(); },
+    detailZeigen: function (s, i) { this.status[s.nr - 1].anzahl = i + 1; this.zeichnen(); },
+    schrittEnde: function (s) { this.status[s.nr - 1].phase = "fertig"; this.zeichnen(); },
+    zustand: function (z) { this.bereich.classList.toggle("pausiert", z === "pausiert"); },
+    // nur begonnene Schritte
+    begonnen: function () {
+      var st = this.status;
+      return this.skript.schritte.filter(function (s, i) { return st[i].phase !== "wartet"; });
     },
-
-    detailZeigen: function (schritt, index) {
-      this.status[schritt.nr - 1].anzahl = index + 1;
-      this.zeichnen();
-    },
-
-    schrittEnde: function (schritt) {
-      this.status[schritt.nr - 1].phase = "fertig";
-      this.zeichnen();
-    },
-
-    zustand: function (z) {
-      this.bereich.classList.toggle("pausiert", z === "pausiert");
-    },
-
-    // ---------- Zeichnen ----------
-    zeichnen: function () {
-      var self = this;
-      this.bereich.innerHTML = "";
-      var liste = h("ol", "liste");
-
-      this.skript.schritte.forEach(function (s, i) {
-        var st = self.status[i];
-        var offen = self.offen === s.nr;
-        var zeile = h("li", "zeile " + st.phase + (offen ? " offen" : ""));
-
-        var marker = h("span", "marker");
-        if (st.phase === "fertig") {
-          marker.appendChild(h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]));
-        } else if (st.phase === "aktiv") {
-          marker.appendChild(h("span", "ball"));
-        } else {
-          marker.appendChild(h("span", "ic ic-wartet", ""));
-        }
-        zeile.appendChild(marker);
-
-        var kopf = h("button", "zeile-kopf");
-        kopf.type = "button";
-        var text = h("span", "zeile-text");
-        text.appendChild(h("span", "zeile-titel", s.titel));
-        if (st.phase === "aktiv" && st.status) { text.appendChild(h("span", "status-zeile", st.status)); }
-        if (st.phase === "fertig") { text.appendChild(h("span", "hauptsatz-klein", s.hauptsatz)); }
-        kopf.appendChild(text);
-
-        if (st.phase !== "wartet" && s.details.length > 0) {
-          kopf.appendChild(h("span", "chevron", offen ? "˄" : "˅"));
-          kopf.addEventListener("click", function () {
-            Studie.klick();
-            self.offen = offen ? null : s.nr;
-            self.zeichnen();
-          });
-        } else {
-          kopf.disabled = st.phase === "wartet";
-        }
-        zeile.appendChild(kopf);
-
-        if (offen) {
-          var box = h("div", "teile-liste");
-          box.appendChild(h("p", "teil-label", "Teilschritte von „" + s.titel + "“"));
-          var ul = h("ul");
-          if (st.anzahl === 0) { ul.appendChild(h("li", "leer", "Noch keine Teilschritte.")); }
-          for (var j = 0; j < st.anzahl; j++) {
-            var neuester = st.phase === "aktiv" && j === st.anzahl - 1;
-            var li = h("li", "teil");
-            li.appendChild(h("span", neuester ? "ball" : "ic ic-klein"));
-            li.appendChild(h("span", "", s.details[j].text));
-            ul.appendChild(li);
-          }
-          box.appendChild(ul);
-          zeile.appendChild(box);
-        }
-        liste.appendChild(zeile);
-      });
-      this.bereich.appendChild(liste);
-    }
+    umschalten: function (nr) { Studie.klick(); this.offen = this.offen === nr ? null : nr; this.zeichnen(); }
   };
+  window.Darstellung = D;
+
+  // Beschriftung der vier Felder im Haus, Reihenfolge wie die Detailzeilen im Skript
+  var FELDER = ["Miete", "Größe", "Balkon", "Bushaltestelle"];
+
+  Object.assign(D, {
+    aufbauen: function () {
+      var self = this;
+      this.wahl = null; // null = dem laufenden Schritt folgen
+      this.bereich.innerHTML = "";
+      this.buehne = h("div", "buehne"); this.nav = h("div", "nav");
+      this.bereich.appendChild(this.buehne); this.bereich.appendChild(this.nav);
+      this.karten = this.skript.schritte.map(function (s) {
+        var k = h("div", "karte"); k.tabIndex = 0; k.hidden = true;
+        k.addEventListener("click", function () {
+          if (self.vorn !== s.nr) { self.waehlen(s.nr); }
+          else if (self.offen !== s.nr && s.details.length) { self.wahl = s.nr; self.umschalten(s.nr); }
+        });
+        k.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target === k) { k.click(); } });
+        self.buehne.appendChild(k);
+        return k;
+      });
+    },
+    waehlen: function (nr) {
+      var n = this.begonnen().length;
+      if (nr < 1 || nr > n) { return; }
+      this.offen = null; this.wahl = nr === n ? null : nr; this.zeichnen();
+    },
+    zeichnen: function () {
+      var self = this, n = this.begonnen().length;
+      var vorn = this.wahl || n;
+      this.vorn = vorn;
+      this.buehne.classList.toggle("gross", this.offen !== null);
+      this.skript.schritte.forEach(function (s, i) {
+        var k = self.karten[i], st = self.status[i];
+        if (st.phase === "wartet") { k.hidden = true; return; }
+        k.hidden = false;
+        var o = s.nr - vorn, m = Math.abs(o), v = Math.sign(o), auf = self.offen === s.nr;
+        var x = [0, 190, 275, 320][Math.min(m, 3)] * v, z = [0, 150, 270, 370][Math.min(m, 3)];
+        k.style.transform = "translateX(-50%) translateX(" + x + "px) translateZ(" + (-z) + "px) rotateY(" + (-v * (m ? 42 : 0)) + "deg)";
+        k.style.opacity = m > 3 ? 0 : auf ? 1 : self.offen !== null ? 0.3 : [1, 0.8, 0.55, 0.35][m];
+        k.style.pointerEvents = m > 3 ? "none" : "auto";
+        k.style.zIndex = 20 - m;
+        k.tabIndex = m <= 1 ? 0 : -1;
+        k.className = "karte " + st.phase + (m === 0 ? " vorn" : "") + (auf ? " auf" : "");
+        self.fuellen(k, s, st, auf);
+      });
+      this.navZeichnen(n, vorn);
+    },
+    fuellen: function (k, s, st, auf) {
+      var self = this;
+      k.innerHTML = "";
+      var lage = st.phase === "aktiv" ? h("div", "status-zeile", st.status) : h("div", "hauptsatz-klein", s.hauptsatz);
+      if (!auf) {
+        k.appendChild(symbol(s, st)); k.appendChild(h("div", "karte-titel", s.titel)); k.appendChild(lage);
+        if (s.details.length) { k.appendChild(h("div", "mehr", "Details ansehen")); }
+        return;
+      }
+      var kopf = h("div", "kopfzeile"), zu = knopf("zu", "✕");
+      zu.setAttribute("aria-label", "Details schließen");
+      zu.addEventListener("click", function (e) { e.stopPropagation(); self.wahl = null; self.umschalten(s.nr); });
+      kopf.appendChild(h("span", "karte-titel", s.titel)); kopf.appendChild(zu);
+      k.appendChild(kopf); k.appendChild(lage);
+      var neu = st.phase === "aktiv" ? st.anzahl - 1 : -1;
+      function inhalt(e, j) {
+        if (j < st.anzahl) { e.appendChild(h("div", "", s.details[j].text)); }
+        else if (st.phase === "fertig") { e.appendChild(h("div", "", "–")); }
+        if (j === neu) { e.classList.add("neu"); }
+        return e;
+      }
+      if (s.typ === "pruefung") {
+        var haus = h("div", "haus");
+        var dach = h("div", "dach");
+        dach.innerHTML = '<svg viewBox="0 0 300 44" width="100%" height="44" preserveAspectRatio="none"><path d="M2 42L150 3L298 42" fill="none" stroke="#1f2328" stroke-width="2"/></svg>';
+        haus.appendChild(dach);
+        [0, 1, 2].forEach(function (j) {
+          var f = h("div", "feld"); f.appendChild(h("strong", "", FELDER[j])); haus.appendChild(inhalt(f, j));
+        });
+        var halt = h("div", "halt"), tafel = h("div", "tafel");
+        tafel.appendChild(h("strong", "", FELDER[3]));
+        halt.appendChild(h("div", "schild", "H")); halt.appendChild(h("div", "mast")); halt.appendChild(inhalt(tafel, 3));
+        haus.appendChild(halt); k.appendChild(haus);
+      } else {
+        var z = h("div", "zeilen");
+        for (var j = 0; j < st.anzahl; j++) { z.appendChild(h("div", j === neu ? "neu" : "", s.details[j].text)); }
+        k.appendChild(z);
+      }
+    },
+    navZeichnen: function (n, vorn) {
+      var self = this;
+      this.nav.innerHTML = "";
+      if (!n) { return; }
+      function pfeil(text, name, nr) {
+        var b = knopf("pf", text); b.setAttribute("aria-label", name);
+        b.addEventListener("click", function () { self.waehlen(nr); });
+        self.nav.appendChild(b);
+      }
+      pfeil("‹", "Vorherige Karte", vorn - 1);
+      this.begonnen().forEach(function (s) {
+        var p = knopf("punkt" + (s.nr === vorn ? " da" : "")); p.setAttribute("aria-label", s.titel);
+        p.addEventListener("click", function () { self.waehlen(s.nr); });
+        self.nav.appendChild(p);
+      });
+      pfeil("›", "Nächste Karte", vorn + 1);
+    }
+  });
+})();
 </script>
 <script src="studie.js"></script>
 </body>
