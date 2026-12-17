@@ -8,28 +8,28 @@
 <link rel="stylesheet" href="studie.css">
 <link rel="stylesheet" href="rahmen.css">
 <style>
-  .vorgehen-titel { margin: 2px 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em;
-    text-transform: uppercase; color: #57606a; }
-  .zeile { margin: 0 0 10px; line-height: 1.9; font-size: 15px; }
+  /* Satzanfang oben ausgerichtet, auf Hoehe der Zeile mit dem Schritt-Titel */
+  .zeile { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 7px;
+    margin: 0 0 10px; font-size: 15px; line-height: 18px; }
+  .satz { padding-top: 10.5px; }
   .ort {
-    display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; margin: 0 1px;
-    font: inherit; font-weight: 700; color: #1f2328; cursor: pointer; vertical-align: middle;
-    border: 1.5px solid #8f8f8a; border-radius: 8px; background: #f6f6f3;
+    display: inline-grid; grid-template-columns: auto auto; column-gap: 7px; row-gap: 6px;
+    align-items: center; justify-items: start; text-align: left;
+    padding: 9px 12px; font: inherit; font-weight: 700; line-height: 18px; color: #1f2328; cursor: pointer;
+    border: 1.5px solid #8f8f8a; border-radius: 8px; background: #ecece8;
     box-shadow: 0 2px 0 #c9c9c4;
   }
   .ort:hover { background: #ffffff; }
   .ort.aktiv { border-color: #2f6fe4; background: #ffffff; box-shadow: 0 2px 0 #b9cdf5; }
   .ort.offen { background: #2f6fe4; border-color: #2f6fe4; color: #ffffff; box-shadow: 0 2px 0 #1d4fb0; }
   .ort:disabled { cursor: default; }
-  .ort .ic { width: 18px; height: 18px; font-size: 11px; }
+  .ort.aktiv .ic-laeuft { box-shadow: 0 0 0 2px #cfe0fa; }
+  .ort .ic { grid-column: 1; grid-row: 1; width: 18px; height: 18px; }
   .ort.offen .ic { box-shadow: 0 0 0 1.5px #ffffff; }
-  .ort .titel-block { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
-  .ort .mehr { font-size: 12px; font-weight: 400; color: #2f6fe4; }
+  .ort .titel { grid-column: 2; grid-row: 1; }
+  .ort .mehr { grid-column: 2; grid-row: 2; line-height: 16px; font-size: 12.5px; font-weight: 400; color: #2f6fe4; }
   .ort.offen .mehr { color: #ffffff; }
-  .ort .lauf { width: 9px; height: 9px; border-radius: 50%; background: #2f6fe4;
-    animation: status-puls 1.2s ease-in-out infinite; }
-  .pausiert .ort .lauf { animation-play-state: paused; }
-  .zeile .status-zeile { display: block; margin: 2px 0 0 2px; line-height: 1.5; }
+  .zeile .status-zeile { flex-basis: 100%; margin: 4px 0 0 2px; line-height: 1.5; }
   .aufgeklappt { margin: 4px 0 14px 10px; padding: 2px 0 2px 16px; border-left: 3px solid #c9c9c4;
     font-size: 15px; line-height: 1.6; }
   .aufgeklappt .kern { color: #57606a; margin: 0 0 6px; }
@@ -53,8 +53,6 @@
     if (text !== undefined) { e.textContent = text; }
     return e;
   }
-  // gleiche Symbole wie in Konzept 1 und 2: passt = gruener Haken, raus = rotes Kreuz
-  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
   function knopf(klasse, text) { var b = h("button", klasse, text); b.type = "button"; return b; }
 
   // gemeinsamer Zustand aller Schritte; Konzept Lueckentext ergaenzt "zeichnen"
@@ -83,17 +81,16 @@
 
   // Satzanfaenge vor dem Schritt-Knopf (nur Gestaltung, Inhalt kommt aus skript.json)
   var ANFANG = {
-    denkschritt: ["Zuerst will ich die", "Dann will ich das"],
-    pruefung: ["Jetzt will ich", "Als Nächstes will ich", "Danach will ich", "Nun will ich",
-               "Anschließend will ich", "Zuletzt will ich"],
-    abwaegung: ["Jetzt will ich die"],
-    fazit: ["Am Ende steht das"]
+    denkschritt: ["Zuerst möchte ich deine", "Jetzt lass mich das"],
+    pruefung: ["Nun möchte ich", "Als Nächstes werde ich", "Nun lass mich", "Jetzt möchte ich",
+               "Anschließend werde ich", "Zuletzt muss ich noch"],
+    fazit: ["Abschließend ziehe ich mein"]
   };
   // Beschriftung der Detailzeilen bei Wohnungspruefungen, Reihenfolge wie im Skript
-  var FELDER = ["Miete", "Größe", "Keller", "Haltestelle"];
+  var FELDER = ["Warmmiete", "Größe", "Keller", "Haltestelle"];
 
   // Zahlen mit Einheit und Ja/Nein-Angaben wie mit Textmarker hervorheben
-  var WICHTIG = /(\d+\s?(?:€|m²|m)(?![\wäöü])|\b(?:ja|nein)\b)/g;
+  var WICHTIG = /((?:\d{1,3}\.)?\d+\s?(?:€|m²|m)(?![\wäöü])|\b(?:ja|nein)\b)/g;
   function markiert(ziel, text) {
     text.split(WICHTIG).forEach(function (teil, i) {
       ziel.appendChild(i % 2 ? h("mark", "", teil) : document.createTextNode(teil));
@@ -117,66 +114,49 @@
   Object.assign(D, {
     aufbauen: function () {
       this.bereich.innerHTML = "";
-      this.bereich.appendChild(h("p", "vorgehen-titel", "Mein Vorgehen"));
       this.liste = h("div", "liste");
       this.bereich.appendChild(this.liste);
       this.zaehler = {};
     },
     anfang: function (s) {
       var typ = this.skript.schritte.filter(function (x) { return x.typ === s.typ; });
-      var liste = ANFANG[s.typ] || ["Dann will ich"];
+      var liste = ANFANG[s.typ] || ["Dann möchte ich"];
       var i = typ.indexOf(s);
       return liste[Math.max(0, Math.min(i, liste.length - 1))];
     },
     zeichnen: function () {
       var self = this;
       this.liste.innerHTML = "";
-      // Rangliste und Fazit werden in diesem Konzept als EIN Schritt "Fazit" gezeigt
-      var R = this.skript.schritte.filter(function (x) { return x.typ === "abwaegung"; })[0];
-      var F = this.skript.schritte.filter(function (x) { return x.typ === "fazit"; })[0];
-      this.begonnen().forEach(function (s0) {
-        if (R && F && s0 === F) { return; }
-        var s = s0, st = self.status[s0.nr - 1];
-        if (R && F && s0 === R) {
-          var sr = self.status[R.nr - 1], sf = self.status[F.nr - 1];
-          s = { nr: R.nr, typ: "fazit", titel: F.titel, symbol: F.symbol, details: R.details,
-                kerne: [F.hauptsatz, R.hauptsatz] };
-          st = { phase: sf.phase === "fertig" ? "fertig" : "aktiv", anzahl: sr.anzahl,
-                 status: sf.phase === "aktiv" ? sf.status : sr.status };
-        }
+      this.begonnen().forEach(function (s) {
+        var st = self.status[s.nr - 1];
         var offen = self.offen === s.nr;
         var zeile = h("p", "zeile");
-        zeile.appendChild(document.createTextNode(self.anfang(s) + " "));
+        zeile.appendChild(h("span", "satz", self.anfang(s)));
         var b = knopf("ort " + st.phase + (offen ? " offen" : ""));
-        b.appendChild(st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]) : h("span", "lauf"));
-        var tb = h("span", "titel-block"); tb.appendChild(h("span", "", s.titel)); b.appendChild(tb);
-        var klappbar = s.details.length || s.typ === "fazit";
-        if (klappbar) {
-          tb.appendChild(h("span", "mehr", offen ? "Details schließen" : "Details ansehen"));
+        b.appendChild(Rahmen.symbol(s, st.phase));
+        b.appendChild(h("span", "titel", s.titel));
+        if (s.details.length) {
+          b.appendChild(h("span", "mehr", offen ? "Details schließen" : "Details ansehen"));
           b.setAttribute("aria-expanded", String(offen));
           b.addEventListener("click", function () { self.umschalten(s.nr); });
         } else { b.disabled = true; }
         zeile.appendChild(b);
-        zeile.appendChild(document.createTextNode("."));
+        zeile.appendChild(h("span", "satz", "."));
         // Statusupdate nur, solange der Schritt laeuft
         if (st.phase === "aktiv" && st.status) { zeile.appendChild(h("span", "status-zeile", st.status)); }
         self.liste.appendChild(zeile);
         if (offen) {
           var box = h("div", "aufgeklappt");
           if (st.phase === "fertig") {
-            (s.kerne || [s.hauptsatz]).forEach(function (k) { box.appendChild(h("p", "kern", k)); });
+            box.appendChild(h("p", "kern", s.hauptsatz));
           }
           for (var j = 0; j < st.anzahl; j++) {
             var neu = st.phase === "aktiv" && j === st.anzahl - 1;
-            // Mietzeile "Kaltmiete … · Nebenkosten …" wie im Entwurf auf zwei Zeilen
-            var teile = s.typ === "pruefung" && j === 0 ? s.details[j].text.split(" · ") : null;
-            var reihen = teile && teile.length > 1 ? teile.map(function (t) {
-              var m = t.match(/^(\S+)\s+(.*)$/), r = h("div", "reihe");
-              r.appendChild(h("strong", "", m[1] + ": ")); return markiert(r, m[2]);
-            }) : [reihe(s, j)];
-            reihen.forEach(function (r) { if (neu) { r.classList.add("neu"); } box.appendChild(r); });
+            var r = reihe(s, j);
+            if (neu) { r.classList.add("neu"); }
+            box.appendChild(r);
           }
-          if (!st.anzahl && st.phase !== "fertig") { box.appendChild(h("p", "kern", "Noch keine Teilschritte.")); }
+          if (!st.anzahl && st.phase !== "fertig") { box.appendChild(h("p", "kern", "Noch keine Teilschritte vorhanden.")); }
           self.liste.appendChild(box);
         }
       });

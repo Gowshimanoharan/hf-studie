@@ -57,20 +57,25 @@ body { padding-bottom: 0; background: #ffffff; }
 .denk-box { flex: 1; min-width: 0; border: 1px solid #e0e4ea; border-radius: 12px; overflow: hidden; }
 .denk-kopf { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #f3f6fc; }
 .denk-kopf.fertig { background: #f6f6f4; }
-.ring { width: 38px; height: 38px; position: relative; flex: none; }
-.ring svg { width: 38px; height: 38px; transform: rotate(-90deg); }
-.ring-zahl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 700; }
-.ring-fertig {
-  width: 38px; height: 38px; border-radius: 50%; border: 2.5px solid #1f2328;
-  display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700;
+.ring-lade {
+  width: 26px; height: 26px; flex: none; border-radius: 50%;
+  border: 3px solid #d6deea; border-top-color: #2f6fe4;
+  animation: drehen .9s linear infinite;
 }
+.ring-pause { width: 26px; height: 26px; flex: none; display: flex; align-items: center; justify-content: center; color: #57606a; }
+.ring-pause svg { width: 13px; height: 13px; fill: currentColor; }
+.ring-aus { display: none; }
+@keyframes drehen { to { transform: rotate(360deg); } }
 .denk-text { flex: 1; }
 .denk-titel { font-weight: 700; font-size: 15px; }
+.denk-titel.ist-fertig { color: #1a56c4; }
 .denk-sub { font-size: 12.5px; color: #57606a; }
 .knopf-rund {
   padding: 6px 14px; border: 1px solid #1f2328; border-radius: 999px;
   background: #ffffff; font-size: 13px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; line-height: 16px;
 }
+.knopf-rund svg { width: 11px; height: 11px; flex: none; fill: currentColor; display: block; }
 .denk-inhalt { padding: 12px 14px; }
 
 /* ---------- Unten: Eingabefeld und Entscheidung ---------- */
@@ -92,26 +97,30 @@ body { padding-bottom: 0; background: #ffffff; }
 .senden:disabled { background: #d0d7de; cursor: default; }
 .eingabe-hinweis { margin-top: 6px; font-size: 12.5px; color: #57606a; text-align: center; }
 
-/* ---------- Status-Symbole, von allen Konzepten genutzt ---------- */
+.ki-hinweis { margin-top: 8px; font-size: 12.5px; color: #57606a; text-align: center; }
+
+/* ---------- Icons der Hauptschritte, von allen Konzepten genutzt ---------- */
 .ic {
-  width: 20px; height: 20px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: 700; flex: none;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
 }
-.ic-punkt { background: #1f2328; color: #ffffff; }
-.ic-passt { background: #1a7f37; color: #ffffff; }
-.ic-raus  { background: #cf222e; color: #ffffff; }
-.ic-aktiv { background: #2f6fe4; color: #ffffff; }
-.ic-wartet { border: 1.5px solid #9aa1a9; color: #9aa1a9; background: #ffffff; }
-.ic-klein { width: 8px; height: 8px; background: #1f2328; }
+.ic svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round; }
+.ic-laeuft { background: #e3edfc; color: #1a56c4; box-shadow: 0 0 0 3px #cfe0fa; }
+.ic-ruhig  { background: #e6e8ec; color: #424a53; }
+.ic-passt  { background: #1a7f37; color: #ffffff; }
+.ic-raus   { background: #cf222e; color: #ffffff; }
+.ic-passt svg, .ic-raus svg { stroke-width: 3; }
+.pausiert .ic-laeuft { background: #e6e8ec; color: #424a53; box-shadow: none; }
 
 /* Statusupdate waehrend ein Schritt laeuft (wie bei aktuellen LLMs) */
 .status-zeile {
-  font-size: 12.5px; color: #2f6fe4; font-style: italic;
+  font-size: 13px; color: #2f6fe4; font-style: italic;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
   animation: status-puls 1.6s ease-in-out infinite;
 }
 @keyframes status-puls { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 .pausiert .status-zeile { animation-play-state: paused; }
 
-.teil-label { font-size: 12px; color: #57606a; margin: 0 0 8px; }
+.teil-label { font-size: 14px; color: #57606a; margin: 0 0 8px; }
 .hauptsatz-klein { font-size: 12.5px; color: #57606a; font-weight: 400; }

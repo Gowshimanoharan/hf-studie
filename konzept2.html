@@ -8,19 +8,21 @@
 <link rel="stylesheet" href="studie.css">
 <link rel="stylesheet" href="rahmen.css">
 <style>
-  .buehne { position: relative; height: 310px; perspective: 1100px; overflow: hidden; }
+  .buehne { position: relative; height: 250px; perspective: 1100px; overflow: hidden; }
   .karte {
-    position: absolute; left: 50%; top: 10px; width: 270px; height: 286px; padding: 14px;
+    position: absolute; left: 50%; top: 10px; width: 230px; height: 226px; padding: 14px;
     border: 1px solid #c9c9c4; border-radius: 16px; background: #ffffff; text-align: center;
-    display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
     transition: transform .7s, opacity .5s;
   }
   .karte.vorn { border: 2px solid #8f8f8a; }
   .karte.vorn.aktiv { border-color: #2f6fe4; }
-  .karte.auf { width: min(480px, 96%); height: 470px; cursor: default; border-color: #2f6fe4; }
+  .karte.fertig:not(.letzte):not(.auf) { background: #f1f1ee; }
+  .karte.auf { justify-content: flex-start; width: min(480px, 96%); height: 470px; cursor: default; border-color: #2f6fe4; }
   .buehne.gross { height: 490px; }
-  .karte-titel { font-size: 16px; font-weight: 600; }
-  .mehr { margin-top: auto; font-size: 12.5px; color: #2f6fe4; }
+  .karte-titel { font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: normal; word-break: keep-all; hyphens: manual; }
+  .karte .status-zeile { font-size: 12.5px; }
+  .mehr { margin-top: 18px; font-size: 13px; font-weight: 600; color: #2f6fe4; }
   .kopfzeile { width: 100%; display: flex; justify-content: space-between; align-items: center; }
   .zu { border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; cursor: pointer; font: inherit; }
   .haus { width: 100%; display: grid; grid-template-columns: 2fr 1fr; gap: 6px 10px; align-items: end; }
@@ -60,11 +62,8 @@
     if (text !== undefined) { e.textContent = text; }
     return e;
   }
-  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
   function knopf(klasse, text) { var b = h("button", klasse, text); b.type = "button"; return b; }
-  function symbol(s, st) {
-    return st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]) : h("span", "ic ic-aktiv", String(s.nr));
-  }
+  function symbol(s, st) { return Rahmen.symbol(s, st.phase); }
 
   // gemeinsamer Zustand aller Schritte; Konzept Karussell ergaenzt "zeichnen"
   var D = {
@@ -91,10 +90,10 @@
   window.Darstellung = D;
 
   // Beschriftung der vier Felder im Haus, Reihenfolge wie die Detailzeilen im Skript
-  var FELDER = ["Miete", "Größe", "Keller", "Bushaltestelle"];
+  var FELDER = ["Warmmiete", "Größe", "Keller", "Bushaltestelle"];
 
   // Lage der Karten je Abstand zur vorderen Karte (0, 1, 2, 3); Zwischenwerte werden gemischt
-  var X_PX = [0, 190, 275, 320], Z_PX = [0, 150, 270, 370], DECKKRAFT = [1, 0.8, 0.55, 0.35];
+  var X_PX = [0, 165, 240, 285], Z_PX = [0, 150, 270, 370], DECKKRAFT = [1, 0.8, 0.55, 0.35];
   var SCHRITT_PX = 160; // so viele Pixel Wischweg entsprechen einer Karte
   function stufe(werte, m) {
     if (m >= 3) { return werte[3]; }
@@ -159,7 +158,7 @@
         if (st.phase === "wartet") { k.hidden = true; return; }
         k.hidden = false;
         var auf = self.offen === s.nr;
-        k.className = "karte " + st.phase + (s.nr === vorn ? " vorn" : "") + (auf ? " auf" : "");
+        k.className = "karte " + st.phase + (s.nr === vorn ? " vorn" : "") + (s.nr === n ? " letzte" : "") + (auf ? " auf" : "");
         self.fuellen(k, s, st, auf);
       });
       this.positionieren();
@@ -191,7 +190,12 @@
       }
       var kopf = h("div", "kopfzeile"), zu = knopf("zu", "✕");
       zu.setAttribute("aria-label", "Details schließen");
-      zu.addEventListener("click", function (e) { e.stopPropagation(); self.wahl = null; self.umschalten(s.nr); });
+      // nach dem Schliessen auf dieser Karte bleiben (nur die neueste folgt weiter dem Ablauf)
+      zu.addEventListener("click", function (e) {
+        e.stopPropagation();
+        self.wahl = s.nr === self.begonnen().length ? null : s.nr;
+        self.umschalten(s.nr);
+      });
       kopf.appendChild(h("span", "karte-titel", s.titel)); kopf.appendChild(zu);
       k.appendChild(kopf); k.appendChild(lage);
       var neu = st.phase === "aktiv" ? st.anzahl - 1 : -1;

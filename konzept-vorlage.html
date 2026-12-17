@@ -33,7 +33,6 @@
     if (text !== undefined) { e.textContent = text; }
     return e;
   }
-  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
 
   window.Darstellung = {
     // einmal nach dem Laden: Skript und Zeichenbereich (#denkprozess) merken
@@ -61,8 +60,7 @@
         var st = self.status[i];
         var box = h("div", "schritt " + st.phase);
         var kopf = h("div", "schritt-kopf");
-        kopf.appendChild(st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol])
-          : h("span", "ic " + (st.phase === "aktiv" ? "ic-aktiv" : "ic-wartet"), String(s.nr)));
+        if (st.phase !== "wartet") { kopf.appendChild(Rahmen.symbol(s, st.phase)); }
         kopf.appendChild(h("span", "", s.titel));
         box.appendChild(kopf);
         if (st.phase === "aktiv" && st.status) { box.appendChild(h("div", "status-zeile", st.status)); }

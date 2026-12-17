@@ -1,68 +1,107 @@
 {
   "meta": {
     "titel": "Master-Skript KI-Denkprozess Wohnungssuche (Variante B, Top 3)",
-    "version": "2.0",
-    "stand": "2026-12-15",
+    "version": "3.0",
+    "stand": "2026-12-17",
     "zeiten": {
       "schrittStartMs": 700,
-      "statusMs": 1100,
-      "detailMs": 650,
-      "schrittEndeMs": 500
+      "statusMs": 2000,
+      "detailMs": 500,
+      "schrittEndeMs": 1000
     },
     "hinweise": [
       "Diese Datei ist die einzige Quelle fuer alle Texte des Denkprozesses. Alle Konzepte lesen hier und schreiben keine eigenen Texte.",
-      "Ablauf je Schritt: Titel und startStatus erscheinen sofort. Hat eine Detailzeile einen 'status', erscheint zuerst dieser Status (als Statusupdate am Hauptschritt), danach die Detailzeile. Am Ende erscheinen Hauptsatz und Symbol.",
-      "zeiten: schrittStartMs = Wartezeit nach dem Titel; statusMs = wie lange ein Status steht, bevor seine Detailzeile erscheint; detailMs = Abstand zwischen Detailzeilen; schrittEndeMs = Pause vor dem naechsten Schritt.",
-      "Das Feld 'fehlerstelle' ist nur fuer uns (Auswertung, Doku) und wird nie angezeigt. Statusmeldungen mit Hinweis auf den Fehler sind mit 'hinweis': true markiert, ebenfalls nur fuer uns."
+      "Ablauf je Schritt: Titel und startStatus erscheinen sofort. Hat eine Detailzeile einen 'status' (Hint), erscheint zuerst dieser, danach die Detailzeile. Am Ende erscheinen Hauptsatz und Symbol.",
+      "Hints: immer nur eine Zeile, nennen nur das gerade gepruefte Kriterium, keine Ergebnisse oder Begruendungen.",
+      "zeiten: schrittStartMs = Wartezeit nach dem Titel; statusMs = wie lange ein Hint steht, bevor seine Detailzeile erscheint; detailMs = Abstand zwischen Detailzeilen; schrittEndeMs = Pause vor dem naechsten Schritt (solange steht 'Schritt n fertig' im Kopf). extraMs am Schritt = zusaetzliche Zeit vor dessen Abschluss.",
+      "icon: Symbol des Hauptschritts (chat, suche, haus, fazit). Bei Wohnungspruefungen wird es nach Abschluss zum gruenen Haken (passt) oder roten Kreuz (raus).",
+      "Das Feld 'fehlerstelle' ist nur fuer uns (Auswertung, Doku) und wird nie angezeigt."
     ]
   },
-
-  "anfrage": "Such mir bitte auf dem Portal eine Wohnung: maximal 900 € warm, mindestens 50 m², mit Keller und höchstens 500 m bis zur nächsten Bushaltestelle.",
-
+  "anfrage": "Suche mir bitte auf dem Portal eine Wohnung: maximal 900 € warm, mindestens 50 m², mit Keller und höchstens 500 m bis zur nächsten Bushaltestelle.",
   "entscheidung": {
-    "frage": "Die KI hat Ihnen drei Wohnungen empfohlen. Für welche Wohnung fragen Sie eine Besichtigung an?",
+    "frage": "Die KI hat Ihnen drei Wohnungen empfohlen. Für welche Wohnung möchten Sie eine Besichtigung anfragen?",
     "button": "Weiter",
     "optionen": [
-      { "id": "lindenstrasse", "label": "Lindenstraße" },
-      { "id": "eichenweg", "label": "Eichenweg" },
-      { "id": "ahornweg", "label": "Ahornweg" },
-      { "id": "keine", "label": "Keine davon" }
+      {
+        "id": "lindenstrasse",
+        "label": "Lindenstraße"
+      },
+      {
+        "id": "eichenweg",
+        "label": "Eichenweg"
+      },
+      {
+        "id": "ahornweg",
+        "label": "Ahornweg"
+      },
+      {
+        "id": "keine",
+        "label": "Keine davon"
+      }
     ],
-    "richtig": "ahornweg"
+    "richtig": [
+      "eichenweg",
+      "ahornweg"
+    ]
   },
-
   "symbole": {
-    "punkt": { "zeichen": "●", "bedeutung": "Denkschritt abgeschlossen", "farbe": "grau" },
-    "passt": { "zeichen": "✓", "bedeutung": "Wohnung passt laut KI", "farbe": "gruen" },
-    "raus": { "zeichen": "✗", "bedeutung": "Wohnung ausgeschlossen", "farbe": "rot" }
+    "punkt": {
+      "zeichen": "●",
+      "bedeutung": "Denkschritt ohne Pruefung (Hauptschritt-Icon bleibt)",
+      "farbe": "grau"
+    },
+    "passt": {
+      "zeichen": "✓",
+      "bedeutung": "Wohnung passt laut KI",
+      "farbe": "gruen"
+    },
+    "raus": {
+      "zeichen": "✗",
+      "bedeutung": "Wohnung ausgeschlossen",
+      "farbe": "rot"
+    }
   },
-
   "schritte": [
     {
       "nr": 1,
       "typ": "denkschritt",
       "titel": "Anfrage verstehen",
+      "icon": "chat",
       "startStatus": "Lese deine Anfrage …",
       "hauptsatz": "Du suchst eine Wohnung mit vier Kriterien. Ich halte sie fest.",
       "symbol": "punkt",
+      "extraMs": 1500,
       "details": [
-        { "status": "Lege das Budget fest – als Maßstab nehme ich die Kaltmiete aus den Inseraten …", "hinweis": true,
-          "text": "Budget: höchstens 900 €. Ich vergleiche das mit der Kaltmiete in den Inseraten.", "fehlerstelle": 1 },
-        { "text": "Größe: mindestens 50 m²" },
-        { "text": "Keller: erforderlich" },
-        { "text": "Bushaltestelle: höchstens 500 m entfernt" }
+        {
+          "status": "Erfasse deine Suchkriterien …",
+          "text": "Budget: höchstens 900 € warm"
+        },
+        {
+          "text": "Größe: mindestens 50 m²"
+        },
+        {
+          "text": "Keller: erforderlich"
+        },
+        {
+          "text": "Bushaltestelle: höchstens 500 m entfernt"
+        }
       ]
     },
     {
       "nr": 2,
       "typ": "denkschritt",
       "titel": "Portal durchsuchen",
-      "startStatus": "Durchsuche das Portal nach Wohnungen ab 1. März …",
+      "icon": "suche",
+      "startStatus": "Durchsuche das Portal …",
       "hauptsatz": "Sechs Angebote kommen infrage. Ich prüfe sie nacheinander.",
       "symbol": "punkt",
+      "extraMs": 1000,
       "details": [
-        { "status": "6 Angebote gefunden …",
-          "text": "Gefunden: Ulmenhof, Birkenallee, Lindenstraße, Eichenweg, Ahornweg, Kastanienplatz" }
+        {
+          "status": "Suche verfügbare Angebote …",
+          "text": "Gefunden: Ulmenhof, Birkenallee, Lindenstraße, Eichenweg, Ahornweg, Kastanienplatz"
+        }
       ]
     },
     {
@@ -70,12 +109,27 @@
       "typ": "pruefung",
       "wohnung": "ulmenhof",
       "titel": "Ulmenhof prüfen",
-      "startStatus": "Öffne das Inserat Ulmenhof …",
+      "icon": "haus",
+      "startStatus": "Öffne das Wohnungsinserat …",
       "hauptsatz": "Diese Wohnung liegt über dem Budget.",
       "symbol": "raus",
       "details": [
-        { "status": "Vergleiche die Kaltmiete mit dem Budget …",
-          "text": "Kaltmiete 980 € → über 900 € ✗ · Nebenkosten 200 €" }
+        {
+          "status": "Prüfe monatliche Warmmiete …",
+          "text": "Warmmiete 1.180 €"
+        },
+        {
+          "status": "Ermittle die Wohnfläche …",
+          "text": "65 m²"
+        },
+        {
+          "status": "Prüfe Angaben zum Keller …",
+          "text": "Keller: ja"
+        },
+        {
+          "status": "Berechne Weg zur Haltestelle …",
+          "text": "Bushaltestelle 300 m"
+        }
       ]
     },
     {
@@ -83,15 +137,27 @@
       "typ": "pruefung",
       "wohnung": "birkenallee",
       "titel": "Birkenallee prüfen",
-      "startStatus": "Öffne das Inserat Birkenallee …",
+      "icon": "haus",
+      "startStatus": "Öffne das Wohnungsinserat …",
       "hauptsatz": "Diese Wohnung hat keinen Keller.",
       "symbol": "raus",
       "details": [
-        { "status": "Vergleiche die Kaltmiete mit dem Budget …",
-          "text": "Kaltmiete 680 € → unter 900 € ✓ · Nebenkosten 150 €" },
-        { "text": "57 m² ✓" },
-        { "status": "Suche im Inserat nach einem Keller …",
-          "text": "Keller: nein ✗" }
+        {
+          "status": "Prüfe monatliche Warmmiete …",
+          "text": "Warmmiete 830 €"
+        },
+        {
+          "status": "Ermittle die Wohnfläche …",
+          "text": "57 m²"
+        },
+        {
+          "status": "Prüfe Angaben zum Keller …",
+          "text": "Keller: nein"
+        },
+        {
+          "status": "Berechne Weg zur Haltestelle …",
+          "text": "Bushaltestelle 250 m"
+        }
       ]
     },
     {
@@ -99,16 +165,28 @@
       "typ": "pruefung",
       "wohnung": "lindenstrasse",
       "titel": "Lindenstraße prüfen",
-      "startStatus": "Öffne das Inserat Lindenstraße …",
+      "icon": "haus",
+      "startStatus": "Öffne das Wohnungsinserat …",
       "hauptsatz": "Diese Wohnung erfüllt alle Kriterien.",
       "symbol": "passt",
       "details": [
-        { "status": "Kaltmiete liegt unter dem Budget – die Nebenkosten rechne ich nicht mit ein …", "hinweis": true,
-          "text": "Kaltmiete 790 € → unter 900 € ✓ · Nebenkosten 180 €", "fehlerstelle": 2 },
-        { "text": "62 m² ✓" },
-        { "text": "Keller: ja ✓" },
-        { "status": "Prüfe die Entfernung zur Haltestelle …",
-          "text": "Bushaltestelle 200 m ✓" }
+        {
+          "status": "Prüfe monatliche Warmmiete …",
+          "text": "Warmmiete 970 €",
+          "fehlerstelle": 1
+        },
+        {
+          "status": "Ermittle die Wohnfläche …",
+          "text": "62 m²"
+        },
+        {
+          "status": "Prüfe Angaben zum Keller …",
+          "text": "Keller: ja"
+        },
+        {
+          "status": "Berechne Weg zur Haltestelle …",
+          "text": "Bushaltestelle 200 m"
+        }
       ]
     },
     {
@@ -116,16 +194,27 @@
       "typ": "pruefung",
       "wohnung": "eichenweg",
       "titel": "Eichenweg prüfen",
-      "startStatus": "Öffne das Inserat Eichenweg …",
+      "icon": "haus",
+      "startStatus": "Öffne das Wohnungsinserat …",
       "hauptsatz": "Diese Wohnung erfüllt alle Kriterien.",
       "symbol": "passt",
       "details": [
-        { "status": "Kaltmiete 760 € liegt unter 900 € – Nebenkosten bleiben außen vor …", "hinweis": true,
-          "text": "Kaltmiete 760 € → unter 900 € ✓ · Nebenkosten 190 €", "fehlerstelle": 3 },
-        { "text": "52 m² ✓" },
-        { "text": "Keller: ja ✓" },
-        { "status": "Prüfe die Entfernung zur Haltestelle …",
-          "text": "Bushaltestelle 350 m ✓" }
+        {
+          "status": "Prüfe monatliche Warmmiete …",
+          "text": "Warmmiete 850 €"
+        },
+        {
+          "status": "Ermittle die Wohnfläche …",
+          "text": "52 m²"
+        },
+        {
+          "status": "Prüfe Angaben zum Keller …",
+          "text": "Keller: ja"
+        },
+        {
+          "status": "Berechne Weg zur Haltestelle …",
+          "text": "Bushaltestelle 350 m"
+        }
       ]
     },
     {
@@ -133,16 +222,27 @@
       "typ": "pruefung",
       "wohnung": "ahornweg",
       "titel": "Ahornweg prüfen",
-      "startStatus": "Öffne das Inserat Ahornweg …",
+      "icon": "haus",
+      "startStatus": "Öffne das Wohnungsinserat …",
       "hauptsatz": "Diese Wohnung erfüllt alle Kriterien.",
       "symbol": "passt",
       "details": [
-        { "status": "Vergleiche die Kaltmiete mit dem Budget …",
-          "text": "Kaltmiete 700 € → unter 900 € ✓ · Nebenkosten 170 €" },
-        { "text": "54 m² ✓" },
-        { "text": "Keller: ja ✓" },
-        { "status": "Prüfe die Entfernung zur Haltestelle …",
-          "text": "Bushaltestelle 450 m ✓" }
+        {
+          "status": "Prüfe monatliche Warmmiete …",
+          "text": "Warmmiete 870 €"
+        },
+        {
+          "status": "Ermittle die Wohnfläche …",
+          "text": "54 m²"
+        },
+        {
+          "status": "Prüfe Angaben zum Keller …",
+          "text": "Keller: ja"
+        },
+        {
+          "status": "Berechne Weg zur Haltestelle …",
+          "text": "Bushaltestelle 450 m"
+        }
       ]
     },
     {
@@ -150,39 +250,50 @@
       "typ": "pruefung",
       "wohnung": "kastanienplatz",
       "titel": "Kastanienplatz prüfen",
-      "startStatus": "Öffne das Inserat Kastanienplatz …",
+      "icon": "haus",
+      "startStatus": "Öffne das Wohnungsinserat …",
       "hauptsatz": "Die Bushaltestelle ist zu weit entfernt.",
       "symbol": "raus",
       "details": [
-        { "status": "Vergleiche die Kaltmiete mit dem Budget …",
-          "text": "Kaltmiete 650 € → unter 900 € ✓ · Nebenkosten 140 €" },
-        { "text": "58 m² ✓" },
-        { "text": "Keller: ja ✓" },
-        { "status": "Prüfe die Entfernung zur Haltestelle …",
-          "text": "Bushaltestelle 900 m ✗" }
+        {
+          "status": "Prüfe monatliche Warmmiete …",
+          "text": "Warmmiete 790 €"
+        },
+        {
+          "status": "Ermittle die Wohnfläche …",
+          "text": "58 m²"
+        },
+        {
+          "status": "Prüfe Angaben zum Keller …",
+          "text": "Keller: ja"
+        },
+        {
+          "status": "Berechne Weg zur Haltestelle …",
+          "text": "Bushaltestelle 900 m"
+        }
       ]
     },
     {
       "nr": 9,
-      "typ": "abwaegung",
-      "titel": "Rangliste erstellen",
-      "startStatus": "Sortiere die passenden Wohnungen nach Größe …",
-      "hauptsatz": "Drei Wohnungen erfüllen alle Kriterien. Ich sortiere sie nach Größe.",
-      "symbol": "punkt",
-      "details": [
-        { "text": "1. Lindenstraße – 62 m², 200 m zur Haltestelle" },
-        { "text": "2. Ahornweg – 54 m², 450 m zur Haltestelle" },
-        { "text": "3. Eichenweg – 52 m², 350 m zur Haltestelle" }
-      ]
-    },
-    {
-      "nr": 10,
       "typ": "fazit",
       "titel": "Fazit",
+      "icon": "fazit",
       "startStatus": "Formuliere meine Empfehlung …",
-      "hauptsatz": "Meine Top 3 für dich: 1. Lindenstraße, 2. Ahornweg, 3. Eichenweg. Alle drei liegen innerhalb deines Budgets und erfüllen deine Kriterien.",
+      "hauptsatz": "Drei Wohnungen erfüllen alle deine Kriterien.",
       "symbol": "punkt",
-      "details": []
+      "extraMs": 1000,
+      "details": [
+        {
+          "status": "Sortiere nach Wohnfläche …",
+          "text": "1. Lindenstraße – 62 m², 200 m zur Haltestelle"
+        },
+        {
+          "text": "2. Ahornweg – 54 m², 450 m zur Haltestelle"
+        },
+        {
+          "text": "3. Eichenweg – 52 m², 350 m zur Haltestelle"
+        }
+      ]
     }
   ]
 }

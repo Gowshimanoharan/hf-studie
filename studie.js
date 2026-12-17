@@ -58,7 +58,7 @@
       });
       liste.push({
         art: "ende", schritt: s,
-        warte: s.details.length ? Z.detailMs : Z.schrittStartMs + Z.statusMs
+        warte: (s.details.length ? Z.detailMs : Z.schrittStartMs + Z.statusMs) + (s.extraMs || 0)
       });
     });
     return liste;
@@ -93,6 +93,7 @@
       D.detailZeigen(e.schritt, e.index);
     } else {
       D.schrittEnde(e.schritt);
+      if (window.Rahmen) { Rahmen.schrittFertig(e.schritt.nr); }
     }
     if (window.Rahmen) { Rahmen.nachUnten(); }
   }

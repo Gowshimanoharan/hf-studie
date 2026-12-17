@@ -12,7 +12,7 @@
   .fluss, .teile-reihe { display: flex; align-items: stretch; width: max-content; }
   .pfeil { align-self: center; flex: none; width: 30px; text-align: center; font-size: 18px; }
   .knoten {
-    flex: none; width: 180px; min-height: 120px; padding: 10px;
+    flex: none; width: 224px; min-height: 190px; padding: 14px 10px 12px;
     display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
     border: 1px solid #c9c9c4; border-radius: 10px; background: #f1f1ee;
     font: inherit; font-size: 13.5px; color: #1f2328; cursor: pointer;
@@ -22,11 +22,11 @@
   .knoten:disabled { cursor: default; }
   .knoten-titel { font-weight: 600; }
   .chevron { margin-top: auto; font-size: 12.5px; color: #2f6fe4; }
-  .teile { margin-top: 8px; padding: 12px 12px 4px; border-radius: 10px; background: #ecebe6; }
-  .teil { flex: none; width: 190px; padding: 8px 10px; font-size: 13px;
+  .teile { margin-top: 28px; padding: 12px 12px 4px; border-radius: 10px; background: #ecebe6; }
+  .teil { flex: none; width: 155px; padding: 8px 10px; font-size: 13px;
     border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; }
   .teil.aktiv { background: #dfe9fb; border-color: #2f6fe4; }
-  .leer { font-size: 13px; color: #57606a; }
+  .leer { font-size: 13.5px; color: #57606a; }
 </style>
 </head>
 <body>
@@ -44,11 +44,8 @@
     if (text !== undefined) { e.textContent = text; }
     return e;
   }
-  var ZEICHEN = { punkt: "✓", passt: "✓", raus: "✕" };
   function knopf(klasse, text) { var b = h("button", klasse, text); b.type = "button"; return b; }
-  function symbol(s, st) {
-    return st.phase === "fertig" ? h("span", "ic ic-" + s.symbol, ZEICHEN[s.symbol]) : h("span", "ic ic-aktiv", String(s.nr));
-  }
+  function symbol(s, st) { return Rahmen.symbol(s, st.phase); }
 
   // gemeinsamer Zustand aller Schritte; Konzept Flussdiagramm ergaenzt "zeichnen"
   var D = {
@@ -111,7 +108,7 @@
       var box = h("div", "teile"), rolle = h("div", "fluss-rolle"), reihe = h("div", "teile-reihe");
       rolle.dataset.nr = String(s.nr); rolle.tabIndex = 0;
       box.appendChild(h("p", "teil-label", "Teilschritte von „" + s.titel + "“"));
-      if (!st.anzahl) { reihe.appendChild(h("span", "leer", "Noch keine Teilschritte.")); }
+      if (!st.anzahl) { reihe.appendChild(h("span", "leer", "Noch keine Teilschritte vorhanden.")); }
       for (var j = 0; j < st.anzahl; j++) {
         if (j > 0) { reihe.appendChild(h("span", "pfeil", "→")); }
         var neu = st.phase === "aktiv" && j === st.anzahl - 1;

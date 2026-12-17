@@ -4,7 +4,7 @@ Webseiten für die Hauptstudie. Ablauf für Probanden:
 
 Tally-Formular 1 → `start.html` (lost das Konzept aus) → `konzept1.html`, `konzept2.html` oder `konzept3.html` → Tally-Formular 2
 
-Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab → Denkprozess läuft (ca. 45 s, pausierbar) → danach erscheint die Auswahl der drei empfohlenen Wohnungen → „Weiter“ leitet zu Formular 2.
+Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab → Denkprozess läuft (ca. 90 s, pausierbar) → danach erscheint die Auswahl der drei empfohlenen Wohnungen → „Weiter“ leitet zu Formular 2.
 
 ## Dateien
 
@@ -13,7 +13,7 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `skript.json` | Alle Texte des Denkprozesses inkl. Statusupdates, Zeiten, Antwortoptionen | nur gemeinsam abgestimmt |
 | `studie.js` | Ablauf: Start beim Abschicken, Abspielen nach Zeiten, Pausieren/Fortsetzen, Entscheidung am Ende, Zeitmessung, Weiterleitung zu Formular 2 | normalerweise niemand |
 | `studie.css` | Grundschrift und Entscheidungs-Kasten (muss überall gleich sein) | normalerweise niemand |
-| `rahmen.js`, `rahmen.css` | Chat-Oberfläche wie bei einem LLM: Seitenleiste, Nachrichten, Eingabefeld, Kopf der Denk-Box mit Fortschrittsring und Pause-Knopf | nur wenn sich der gemeinsame Rahmen ändert |
+| `rahmen.js`, `rahmen.css` | Chat-Oberfläche wie bei einem LLM: Seitenleiste, Nachrichten, Eingabefeld, Kopf der Denk-Box (Ladekreis, Laufzeit, Pause-Knopf), Icons der Hauptschritte, KI-Hinweis | nur wenn sich der gemeinsame Rahmen ändert |
 | `start.html` | Lost das Konzept aus (Gewichte aus `zuteilung.json`) und leitet weiter | normalerweise niemand |
 | `zuteilung.json` | Welche Konzepte verlost werden und wie wahrscheinlich (zum Nachsteuern der Gruppengrößen) | bei ungleichen Gruppen während der Erhebung |
 | `konzept1.html` | Designkonzept 1: Flussdiagramm (seitlich scrollbar) | Konzept-Team 1 |
@@ -33,7 +33,7 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `schrittStart(schritt)` | ein Schritt beginnt | Schritt als aktiv zeigen, `schritt.startStatus` als Statusupdate |
 | `statusZeigen(schritt, text)` | neues Statusupdate | Statuszeile des aktiven Schritts ersetzen |
 | `detailZeigen(schritt, index)` | eine Detailzeile erscheint | `schritt.details[index].text` verfügbar machen (z. B. im aufklappbaren Bereich) |
-| `schrittEnde(schritt)` | Schritt abgeschlossen | Hauptsatz (`schritt.hauptsatz`) und Symbol (`schritt.symbol`) zeigen |
+| `schrittEnde(schritt)` | Schritt abgeschlossen | Hauptsatz (`schritt.hauptsatz`) und Icon zeigen (`Rahmen.symbol(schritt, "fertig")`) |
 | `zustand(z)` (optional) | Zustand ändert sich | `"laeuft"`, `"pausiert"`, `"beendet"` |
 
 4. In `zuteilung.json` das Konzept unter `konzepte` und `gewichte` ergänzen: `"4": "konzept4.html"` und `"4": 1`.
@@ -58,7 +58,7 @@ In `zuteilung.json` die `gewichte` ändern, z. B. `"1": 2, "2": 1`, wenn Konzept
 
 ## Geschwindigkeit ändern
 
-In `skript.json` unter `meta.zeiten` (Millisekunden): `schrittStartMs`, `statusMs`, `detailMs`, `schrittEndeMs`.
+In `skript.json` unter `meta.zeiten` (Millisekunden): `schrittStartMs`, `statusMs`, `detailMs`, `schrittEndeMs`. Einzelne Schritte lassen sich mit `extraMs` verlängern.
 
 ## Testen
 
