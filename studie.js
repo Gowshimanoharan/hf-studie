@@ -14,7 +14,8 @@
 
   // ===================== Einstellungen =====================
   var EINSTELLUNGEN = {
-    formular2Url: "https://tally.so/r/q5BZ5g", // Tally-Formular 2
+    // nach der Entscheidung geht es zur DLR-WAT-Seite; diese leitet danach zu Tally-Formular 2 weiter
+    weiterUrl: "wat.html",
     skriptUrl: "skript.json"
   };
   // =========================================================
@@ -186,7 +187,7 @@
     if (!wahl) { return; }
     // t = Sekunden vom Abschicken der Anfrage bis zum Klick auf "Weiter"
     var t = Math.round((Date.now() - startZeit) / 1000);
-    var ziel = EINSTELLUNGEN.formular2Url +
+    var ziel = EINSTELLUNGEN.weiterUrl +
       "?pid=" + encodeURIComponent(pid) +
       "&cond=" + encodeURIComponent(cond) +
       "&choice=" + encodeURIComponent(wahl) +

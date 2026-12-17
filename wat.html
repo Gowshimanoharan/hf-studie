@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workload Assessment Technique (DLR-WAT)</title>
+<style>
+/* Gestaltung angelehnt an Tally-Formulare */
+:root{color-scheme:light;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#37352f;background:#ffffff;font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;-webkit-font-smoothing:antialiased}
+main{width:min(720px,100%);margin:0 auto;padding:56px 24px 64px}
+header{margin-bottom:8px}
+h1{font-size:30px;line-height:1.25;font-weight:700;letter-spacing:-.4px;margin:0 0 22px;color:#37352f}
+p{line-height:1.6;margin:0 0 12px}
+.instructions{font-size:16px;padding:14px 16px;border:1px solid #e3e2e0;border-radius:8px;background:#fbfbfa}
+.question{padding:26px 0 14px;scroll-margin-top:16px}
+.question .text{font-size:16px;margin:0 0 4px;line-height:1.6}
+.question .text strong{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.question .explanation{color:#787774;font-size:15px;margin-bottom:6px}
+.scale{display:block;width:100%;height:auto;overflow:visible;user-select:none;touch-action:pan-y}
+.scale .hit{cursor:crosshair;touch-action:none}
+.scale:focus-visible{outline:2px solid #0070d7;outline-offset:3px;border-radius:6px}
+.scale text{font-family:inherit;fill:#37352f;font-size:15px}
+.scale .marker{pointer-events:none}
+.status{min-height:20px;line-height:20px;font-size:13px;color:#787774;text-align:right;margin-top:6px}
+.transition{margin:26px 0 0;font-size:16px;padding:14px 16px;border:1px solid #e3e2e0;border-radius:8px;background:#fbfbfa;line-height:1.6}
+.actions{padding-top:28px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;padding:10px 20px;border-radius:8px;background:#000;color:#fff;font-size:16px}
+button.primary{order:-1}
+button:not(:disabled):hover{opacity:.85}
+button.primary[data-incomplete="true"]{opacity:.45}
+button.primary:disabled{cursor:not-allowed;opacity:.45}
+button:focus-visible{outline:2px solid #0070d7;outline-offset:3px}
+#progress{font-size:14px;color:#787774}
+#message{font-size:15px;margin-top:14px;min-height:20px}
+#message.error{color:#d93025}
+.question.invalid .status{color:#d93025}
+.question.invalid .scale line{stroke:#d93025}
+@media(max-width:600px){main{padding:32px 18px}.scale text{font-size:19px}h1{font-size:25px}}
+@media print{.actions,#message,.status{display:none}.question{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Workload Assessment Technique (DLR-WAT)</h1>
+<p class="instructions">Bitte beurteilen Sie Ihre Beanspruchung infolge der aktuellen Aufgabe anhand der folgenden Kriterien. Die jeweilige Mitte der Dimensionen stellt eine für Sie persönlich optimale Beanspruchung dar. Sie können Ihre Markierung überall auf dem horizontalen Strich der Skala vornehmen, benutzen Sie dabei die Teilstriche als Orientierung.</p>
+</header>
+<form id="questionnaire" novalidate>
+<div id="items"></div>
+<div class="actions">
+<span id="progress" role="status">0 von 8 beantwortet</span>
+<button type="submit" class="primary" id="continue" data-incomplete="true" aria-describedby="progress">Weiter</button>
+</div>
+<p id="message" aria-live="polite"></p>
+</form>
+<!-- Quelle (fuer Teilnehmende nicht sichtbar): Grippenkoven, J., Rodd, J. & Brandenburger, N. (2018).
+     DLR-WAT: Ein Instrument zur Untersuchung des optimalen Beanspruchungsniveaus in hochautomatisierten
+     Mensch-Maschine-Systemen. https://elib.dlr.de/119443/ -->
+</main>
+<script>
+'use strict';
+// Integration in eure bestehende Studienwebseite:
+// Diese Seite erzeugt keine neue ID und kennt keinen Tally-Link.
+// Ladet eure bestehende Studienlogik auf dieser Seite und registriert einen
+// asynchronen Abschluss-Handler (siehe Integrationsstelle am Dateiende).
+// Der Handler bekommt ausschließlich die acht WAT-Rohwerte und muss
+// sie mit der bereits vorhandenen Probanden-ID speichern und erst danach
+// den bisherigen Übergang zum zweiten Tally-Formular auslösen.
+const standard=[['Sehr stark','unterbeansprucht'],['Optimal'],['Sehr stark','überbeansprucht']];
+const items=[
+ {id:'informationsaufnahme',title:'Informationsaufnahme',question:'Wie sehr waren Sie während der Gesamtaufgabe durch Informationssuche- und Aufnahme beansprucht?',explanation:'Lag die Beanspruchung in Bezug auf die Informationsaufnahme für Sie im Bereich der Unterbeanspruchung, in einem optimalen Bereich oder im Bereich der Überbeanspruchung?',min:0,max:200,labels:standard},
+ {id:'wissensabruf',title:'Wissensabruf',question:'Wie sehr waren Sie durch den Abruf von relevantem Wissen während der Bearbeitung der Gesamtaufgabe beansprucht?',explanation:'Lag die Beanspruchung in Bezug auf den Wissensabruf für Sie im Bereich der Unterbeanspruchung, in einem optimalen Bereich oder im Bereich der Überbeanspruchung?',min:0,max:200,labels:standard},
+ {id:'entscheidungsfindung',title:'Entscheidungsfindung',question:'Wie sehr wurden Sie durch Entscheidungsfindung und Handlungsauswahl während der Gesamtaufgabe beansprucht?',explanation:'Lag die Beanspruchung durch Entscheidungsfindung und Handlungsauswahl für Sie im Bereich der Unterbeanspruchung, in einem optimalen Bereich oder im Bereich der Überbeanspruchung?',min:0,max:200,labels:standard},
+ {id:'motorische_und_koerperliche_beanspruchung',title:'Motorische und körperliche Beanspruchung',question:'Wie sehr waren Sie durch die Gesamtaufgabe motorisch und körperlich beansprucht?',explanation:'Lag die motorische und körperliche Beanspruchung für Sie im Bereich der Unterbeanspruchung, in einem optimalen Bereich oder im Bereich der Überbeanspruchung?',min:0,max:200,labels:standard},
+ {id:'zeitliche_beanspruchung',title:'Zeitliche Beanspruchung',question:'Wie sehr haben Sie sich durch die Gesamtaufgabe unter Zeitdruck gefühlt?',explanation:'Lag die zeitliche Beanspruchung für Sie im Bereich der Unterbeanspruchung, in einem optimalen Bereich oder im Bereich der Überbeanspruchung?',min:0,max:200,labels:standard},
+ {id:'anstrengung',title:'Anstrengung',question:'Wie sehr mussten Sie sich anstrengen (geistig und körperlich) um Ihre Leistung in der Gesamtaufgabe zu erbringen?',explanation:'Haben Sie die Anstrengung, die Sie erbringen mussten, als zu wenig, optimal oder zu viel empfunden?',min:0,max:200,labels:[['Zu wenig'],['Optimal'],['Zu viel']]},
+ {id:'frustration',title:'Frustration',question:'Wie frustriert fühlten Sie sich während der Bearbeitung der Gesamtaufgabe?',explanation:'Geben Sie das Ausmaß Ihrer Frustration auf der Skala von „nicht frustriert“ bis „sehr stark frustriert“ an.',min:100,max:200,labels:[['Nicht frustriert','(Optimal)'],['Sehr stark','frustriert']]},
+ {id:'aufgabenbewaeltigung',title:'Aufgabenbewältigung',question:'Wie beurteilen Sie Ihre Leistung in der Bewältigung der Gesamtaufgabe?',explanation:'Geben Sie Ihre Leistung auf der Skala von „sehr schlecht“ bis „sehr gut“ an.',min:0,max:100,labels:[['Sehr schlecht'],['Sehr gut','(Optimal)']]}
+];
+const answers=Object.fromEntries(items.map(q=>[q.id,null]));
+const controls=new Map();
+const ns='http://www.w3.org/2000/svg';
+const x=v=>95+v*2.25;
+function node(tag,attrs={},content){
+ const n=document.createElementNS(ns,tag);
+ for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+ if(content!==undefined)n.textContent=content;
+ return n;
+}
+function updateProgress(){
+ const count=Object.values(answers).filter(v=>v!==null).length;
+ document.getElementById('progress').textContent=count+' von 8 beantwortet';
+ const button=document.getElementById('continue');
+ button.disabled=submitting;
+ button.setAttribute('data-incomplete',String(count!==items.length));
+ if(validationAttempted){
+   const remaining=items.length-count;
+   message.className=remaining?'error':'';
+   message.textContent=remaining===0?'':remaining===1?'Bitte beantworten Sie noch die fehlende Frage.':'Bitte beantworten Sie noch die '+remaining+' fehlenden Fragen.';
+   if(remaining===0)validationAttempted=false;
+ }
+}
+function render(q,value){
+ answers[q.id]=value;
+ const c=controls.get(q.id);
+ c.marker.setAttribute('visibility',value===null?'hidden':'visible');
+ if(value!==null){
+   c.marker.setAttribute('transform','translate('+x(value)+' 35)');
+   c.svg.setAttribute('aria-valuenow',value);
+   c.svg.removeAttribute('aria-valuetext');
+   c.status.textContent='Antwort erfasst';
+   c.section.classList.remove('invalid');
+ }else{
+   c.svg.removeAttribute('aria-valuenow');
+   c.svg.setAttribute('aria-valuetext','Noch nicht beantwortet');
+   c.status.textContent='';
+ }
+ updateProgress();
+}
+function choose(q,value){render(q,Math.max(q.min,Math.min(q.max,Math.round(value))));}
+const list=document.getElementById('items');
+items.forEach((q,i)=>{
+ if(i===6){
+   const t=document.createElement('p');t.className='transition';
+   t.textContent='Bitte beurteilen Sie im Folgenden sowohl Ihre Frustration als auch Ihre Aufgabenbewältigung während der aktuellen Aufgabe. Abweichungen von Ihrem Optimum sind bei den folgenden Skalen nur in eine Richtung möglich.';
+   list.append(t);
+ }
+ const section=document.createElement('section');section.className='question';section.id='q_'+q.id;
+ const question=document.createElement('p');question.className='text';question.id='question_'+q.id;
+ const title=document.createElement('strong');title.id='title_'+q.id;title.textContent=q.title+':';
+ question.append(title,' '+q.question);section.append(question);
+ const e=document.createElement('p');e.className='explanation';e.textContent='('+q.explanation+')';section.append(e);
+ const svg=node('svg',{class:'scale',viewBox:'0 0 640 124',tabindex:'0',role:'slider','aria-labelledby':question.id,'aria-valuemin':q.min,'aria-valuemax':q.max,'aria-valuetext':'Noch nicht beantwortet','aria-orientation':'horizontal','data-item':q.id});
+ svg.append(node('line',{x1:x(q.min),y1:35,x2:x(q.max),y2:35,stroke:'#37352f','stroke-width':1.8}));
+ for(let v=q.min;v<=q.max;v+=10){
+   const h=v%100===0?13:7;
+   svg.append(node('line',{x1:x(v),y1:35-h,x2:x(v),y2:35+h,stroke:'#37352f','stroke-width':1.5}));
+ }
+ const labelValues=q.labels.length===3?[q.min,100,q.max]:[q.min,q.max];
+ q.labels.forEach((lines,j)=>lines.forEach((s,k)=>svg.append(node('text',{x:x(labelValues[j]),y:76+19*k,'text-anchor':'middle'},s))));
+ const hit=node('rect',{class:'hit',x:x(q.min)-15,y:4,width:x(q.max)-x(q.min)+30,height:60,fill:'transparent'});
+ svg.append(hit);
+ const marker=node('g',{class:'marker',visibility:'hidden',stroke:'#000','stroke-width':2.8,'stroke-linecap':'round'});
+ marker.append(node('path',{d:'M-8 -11 L8 11 M8 -11 L-8 11'}));svg.append(marker);
+ let dragging=false;
+ function point(event){
+   const matrix=svg.getScreenCTM();if(!matrix)return;
+   const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+   choose(q,(p.x-95)/2.25);
+ }
+ hit.addEventListener('pointerdown',event=>{
+   if(event.button!==0)return;
+   event.preventDefault();svg.focus({preventScroll:true});dragging=true;hit.setPointerCapture(event.pointerId);point(event);
+ });
+ hit.addEventListener('pointermove',event=>{if(dragging&&hit.hasPointerCapture(event.pointerId))point(event)});
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])hit.addEventListener(type,()=>{dragging=false;});
+ svg.addEventListener('keydown',event=>{
+   const keys=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Home','End',' ','Enter'];if(!keys.includes(event.key))return;
+   event.preventDefault();
+   const v=answers[q.id];
+   if(event.key==='Home')choose(q,q.min);
+   else if(event.key==='End')choose(q,q.max);
+   else if(event.key===' '||event.key==='Enter'){if(v===null)choose(q,100);}
+   else choose(q,(v??100)+(['ArrowRight','ArrowUp'].includes(event.key)?1:-1));
+ });
+ section.append(svg);
+ const status=document.createElement('div');status.className='status';status.setAttribute('aria-live','polite');section.append(status);
+ list.append(section);controls.set(q.id,{svg,marker,status,section});
+});
+// Schnittstelle zur bestehenden Website. Kein neues ID- oder Routing-System.
+const DLRWAT = {
+  onComplete: null,
+  getResponses: () => Object.fromEntries(items.map(q=>['wat_'+q.id,answers[q.id]])),
+  isComplete: () => items.every(q=>answers[q.id]!==null)
+};
+window.DLRWAT=DLRWAT;
+const continueButton=document.getElementById('continue');
+const message=document.getElementById('message');
+let submitting=false;
+let validationAttempted=false;
+updateProgress();
+document.getElementById('questionnaire').addEventListener('submit',async event=>{
+ event.preventDefault();
+ if(submitting)return;
+ const missing=items.filter(q=>answers[q.id]===null);
+ if(missing.length){
+   validationAttempted=true;
+   missing.forEach(q=>{const c=controls.get(q.id);c.section.classList.add('invalid');c.status.textContent='Bitte diese Frage beantworten.';});
+   updateProgress();
+   controls.get(missing[0].id).svg.focus(); return;
+ }
+ const data=DLRWAT.getResponses();
+ if(typeof DLRWAT.onComplete!=='function'){
+   message.className='';message.textContent='Testmodus: Alle acht Antworten sind erfasst. Es wurden keine Daten gespeichert oder weitergeleitet.';
+   return;
+ }
+ submitting=true;
+ continueButton.disabled=true;
+ message.className='';message.textContent='Bitte warten …';
+ try{
+   // Der Handler muss erst nach erfolgreicher Speicherung auflösen.
+   // Eine anschließende Navigation erfolgt ebenfalls im bestehenden Handler.
+   await DLRWAT.onComplete(data);
+   message.textContent='Die Antworten wurden übergeben.';
+ }catch(error){
+   submitting=false;
+   continueButton.disabled=false;
+   message.className='error';
+   message.textContent='Die Antworten konnten nicht übergeben werden. Bitte versuchen Sie es erneut.';
+ }
+});
+
+</script>
+<script>
+// Anbindung an den Studienablauf:
+// Konzeptseite -> wat.html?pid&cond&choice&t&pausen -> Tally-Formular 2 (mit den 8 WAT-Werten)
+(function () {
+  "use strict";
+  var FORMULAR2_URL = "https://tally.so/r/q5BZ5g";
+  // Werte, die von der Konzeptseite kommen und unveraendert weitergegeben werden
+  var DURCHREICHEN = ["pid", "cond", "choice", "t", "pausen"];
+  var params = new URLSearchParams(window.location.search);
+
+  if (!params.get("pid")) {
+    // ohne Teilnehmer-ID nicht ausfuellbar (z. B. direkter Aufruf)
+    document.getElementById("questionnaire").hidden = true;
+    var hinweis = document.createElement("p");
+    hinweis.textContent = "Bitte starten Sie die Studie über den Link in der Einladung.";
+    document.querySelector("main").appendChild(hinweis);
+    return;
+  }
+
+  window.DLRWAT.onComplete = function (watWerte) {
+    var ziel = new URLSearchParams();
+    DURCHREICHEN.forEach(function (n) { if (params.has(n)) { ziel.set(n, params.get(n)); } });
+    Object.keys(watWerte).forEach(function (n) { ziel.set(n, String(watWerte[n])); });
+    // replace: mit "Zurueck" kommt man nicht wieder auf diese Seite
+    window.location.replace(FORMULAR2_URL + "?" + ziel.toString());
+    return new Promise(function () {}); // Seite wird verlassen
+  };
+})();
+</script>
+</body>
+</html>

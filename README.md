@@ -2,16 +2,16 @@
 
 Webseiten für die Hauptstudie. Ablauf für Probanden:
 
-Tally-Formular 1 → `start.html` (lost das Konzept aus) → `konzept1.html`, `konzept2.html` oder `konzept3.html` → Tally-Formular 2
+Tally-Formular 1 → `start.html` (lost das Konzept aus) → `konzept1.html`, `konzept2.html` oder `konzept3.html` → `wat.html` (DLR-WAT) → Tally-Formular 2
 
-Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab → Denkprozess läuft (ca. 90 s, pausierbar) → danach erscheint die Auswahl der drei empfohlenen Wohnungen → „Weiter“ leitet zu Formular 2.
+Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab → Denkprozess läuft (ca. 90 s, pausierbar) → danach erscheint die Auswahl der drei empfohlenen Wohnungen → „Weiter“ leitet zur DLR-WAT-Seite, von dort geht es zu Formular 2.
 
 ## Dateien
 
 | Datei | Aufgabe | Wer ändert sie? |
 | --- | --- | --- |
 | `skript.json` | Alle Texte des Denkprozesses inkl. Statusupdates, Zeiten, Antwortoptionen | nur gemeinsam abgestimmt |
-| `studie.js` | Ablauf: Start beim Abschicken, Abspielen nach Zeiten, Pausieren/Fortsetzen, Entscheidung am Ende, Zeitmessung, Weiterleitung zu Formular 2 | normalerweise niemand |
+| `studie.js` | Ablauf: Start beim Abschicken, Abspielen nach Zeiten, Pausieren/Fortsetzen, Entscheidung am Ende, Zeitmessung, Weiterleitung zu `wat.html` | normalerweise niemand |
 | `studie.css` | Grundschrift und Entscheidungs-Kasten (muss überall gleich sein) | normalerweise niemand |
 | `rahmen.js`, `rahmen.css` | Chat-Oberfläche wie bei einem LLM: Seitenleiste, Nachrichten, Eingabefeld, Kopf der Denk-Box (Ladekreis, Laufzeit, Pause-Knopf), Icons der Hauptschritte, KI-Hinweis | nur wenn sich der gemeinsame Rahmen ändert |
 | `start.html` | Lost das Konzept aus (Gewichte aus `zuteilung.json`) und leitet weiter | normalerweise niemand |
@@ -19,6 +19,7 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `konzept1.html` | Designkonzept 1: Flussdiagramm (seitlich scrollbar) | Konzept-Team 1 |
 | `konzept2.html` | Designkonzept 2: Karussell | Konzept-Team 2 |
 | `konzept3.html` | Designkonzept 3: Lückentext | Konzept-Team 3 |
+| `wat.html` | DLR-WAT-Fragebogen (8 Skalen, alle Pflicht); reicht die Werte der Konzeptseite durch und hängt die 8 WAT-Werte an, leitet zu Formular 2 | nur gemeinsam abgestimmt |
 | `konzept-vorlage.html` | Minimale Vorlage für ein neues Konzept | – |
 
 ## Ein neues Konzept einbauen
@@ -49,6 +50,16 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `choice` | gewählte Wohnung (`lindenstrasse`, `ahornweg`, `eichenweg`, `keine`) |
 | `t` | Sekunden vom Abschicken der Anfrage bis „Weiter“ |
 | `pausen` | Anzahl Klicks auf „Pausieren“ |
+
+Dazu kommen von `wat.html` acht ganze Zahlen (DLR-WAT-Rohwerte):
+
+| Feld | Wertebereich |
+| --- | --- |
+| `wat_informationsaufnahme`, `wat_wissensabruf`, `wat_entscheidungsfindung`, `wat_motorische_und_koerperliche_beanspruchung`, `wat_zeitliche_beanspruchung`, `wat_anstrengung` | 0–200 (100 = optimal) |
+| `wat_frustration` | 100–200 (100 = nicht frustriert, optimal) |
+| `wat_aufgabenbewaeltigung` | 0–100 (100 = sehr gut, optimal) |
+
+`t` misst nur die Zeit auf der Konzeptseite, nicht die Zeit für den DLR-WAT.
 
 Die Klickzählung ist vorerst ausgebaut. Das Hidden Field `klicks` in Formular 2 bleibt dadurch leer.
 
