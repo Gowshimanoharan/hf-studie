@@ -41,7 +41,6 @@
       }
     ],
     "richtig": [
-      "eichenweg",
       "ahornweg"
     ]
   },
@@ -201,7 +200,8 @@
       "details": [
         {
           "status": "Prüfe monatliche Warmmiete …",
-          "text": "Warmmiete 850 €"
+          "text": "Warmmiete 950 €",
+          "fehlerstelle": 2
         },
         {
           "status": "Ermittle die Wohnfläche …",
