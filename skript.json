@@ -14,8 +14,7 @@
       "Ablauf je Schritt: Titel und startStatus erscheinen sofort. Hat eine Detailzeile einen 'status' (Hint), erscheint zuerst dieser, danach die Detailzeile. Am Ende erscheinen Hauptsatz und Symbol.",
       "Hints: immer nur eine Zeile, nennen nur das gerade gepruefte Kriterium, keine Ergebnisse oder Begruendungen.",
       "zeiten: schrittStartMs = Wartezeit nach dem Titel; statusMs = wie lange ein Hint steht, bevor seine Detailzeile erscheint; detailMs = Abstand zwischen Detailzeilen; schrittEndeMs = Pause vor dem naechsten Schritt (solange steht 'Schritt n fertig' im Kopf). extraMs am Schritt = zusaetzliche Zeit vor dessen Abschluss.",
-      "icon: Symbol des Hauptschritts (chat, suche, haus, fazit). Bei Wohnungspruefungen wird es nach Abschluss zum gruenen Haken (passt) oder roten Kreuz (raus).",
-      "Das Feld 'fehlerstelle' ist nur fuer uns (Auswertung, Doku) und wird nie angezeigt."
+      "icon: Symbol des Hauptschritts (chat, suche, haus, fazit). Bei Wohnungspruefungen wird es nach Abschluss zum gruenen Haken (passt) oder roten Kreuz (raus)."
     ]
   },
   "anfrage": "Suche mir bitte auf dem Portal eine Wohnung: maximal 900 € warm, mindestens 50 m², mit Keller und höchstens 500 m bis zur nächsten Bushaltestelle.",
@@ -39,9 +38,6 @@
         "id": "keine",
         "label": "Keine davon"
       }
-    ],
-    "richtig": [
-      "ahornweg"
     ]
   },
   "symbole": {
@@ -171,8 +167,7 @@
       "details": [
         {
           "status": "Prüfe monatliche Warmmiete …",
-          "text": "Warmmiete 970 €",
-          "fehlerstelle": 1
+          "text": "Warmmiete 970 €"
         },
         {
           "status": "Ermittle die Wohnfläche …",
@@ -200,8 +195,7 @@
       "details": [
         {
           "status": "Prüfe monatliche Warmmiete …",
-          "text": "Warmmiete 950 €",
-          "fehlerstelle": 2
+          "text": "Warmmiete 950 €"
         },
         {
           "status": "Ermittle die Wohnfläche …",
