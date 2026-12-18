@@ -34,6 +34,7 @@
   var startZeit = null;   // Zeitpunkt des Abschickens der Anfrage
   var wahl = "";
   var pausen = 0;         // Anzahl Klicks auf "Pausieren"
+  var klicks = 0;         // Anzahl Klicks auf Details auf- oder zuklappen (Konzepte melden ueber Studie.klick())
 
   function el(id) { return document.getElementById(id); }
 
@@ -192,7 +193,8 @@
       "&cond=" + encodeURIComponent(cond) +
       "&choice=" + encodeURIComponent(wahl) +
       "&t=" + t +
-      "&pausen=" + pausen;
+      "&pausen=" + pausen +
+      "&klicks=" + klicks;
     window.location.replace(ziel);
   }
 
@@ -223,6 +225,8 @@
   }
 
   window.Studie = {
+    // Konzepte rufen das bei jedem Auf- oder Zuklappen von Details auf
+    klick: function () { klicks += 1; },
     pausieren: pausieren,
     fortsetzen: fortsetzen,
     zustand: function () { return zustand; }

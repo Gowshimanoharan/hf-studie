@@ -216,12 +216,12 @@ document.getElementById('questionnaire').addEventListener('submit',async event=>
 </script>
 <script>
 // Anbindung an den Studienablauf:
-// Konzeptseite -> wat.html?pid&cond&choice&t&pausen -> Tally-Formular 2 (mit den 8 WAT-Werten)
+// Konzeptseite -> wat.html?pid&cond&choice&t&pausen&klicks -> Tally-Formular 2 (mit den 8 WAT-Werten)
 (function () {
   "use strict";
   var FORMULAR2_URL = "https://tally.so/r/q5BZ5g";
   // Werte, die von der Konzeptseite kommen und unveraendert weitergegeben werden
-  var DURCHREICHEN = ["pid", "cond", "choice", "t", "pausen"];
+  var DURCHREICHEN = ["pid", "cond", "choice", "t", "pausen", "klicks"];
   var params = new URLSearchParams(window.location.search);
 
   if (!params.get("pid")) {

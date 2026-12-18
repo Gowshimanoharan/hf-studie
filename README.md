@@ -50,6 +50,7 @@ Auf der Konzeptseite: Anfrage steht im Eingabefeld → Person schickt sie ab →
 | `choice` | gewählte Wohnung (`lindenstrasse`, `ahornweg`, `eichenweg`, `keine`) |
 | `t` | Sekunden vom Abschicken der Anfrage bis „Weiter“ |
 | `pausen` | Anzahl Klicks auf „Pausieren“ |
+| `klicks` | Anzahl Klicks auf „Details ansehen“/„Details schließen“ (Auf- und Zuklappen zählt je einmal) |
 
 Dazu kommen von `wat.html` acht ganze Zahlen (DLR-WAT-Rohwerte):
 
@@ -61,7 +62,6 @@ Dazu kommen von `wat.html` acht ganze Zahlen (DLR-WAT-Rohwerte):
 
 `t` misst nur die Zeit auf der Konzeptseite, nicht die Zeit für den DLR-WAT.
 
-Die Klickzählung ist vorerst ausgebaut. Das Hidden Field `klicks` in Formular 2 bleibt dadurch leer.
 
 ## Gruppengrößen nachsteuern
 
@@ -76,3 +76,5 @@ In `skript.json` unter `meta.zeiten` (Millisekunden): `schrittStartMs`, `statusM
 Online: `https://gowshimanoharan.github.io/hf-studie/konzept1.html?pid=test&cond=1`
 
 Lokal: im Ordner `python3 -m http.server` ausführen und `http://localhost:8000/konzept1.html?pid=test&cond=1` öffnen (nicht per Doppelklick, sonst kann `skript.json` nicht geladen werden).
+
+Ein Konzept meldet das Auf- und Zuklappen von Details mit `Studie.klick()`.
